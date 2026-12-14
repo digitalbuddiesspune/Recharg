@@ -87,12 +87,15 @@ export default function SupportPage({ meta }) {
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-24 py-6 space-y-5">
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+      <div className="ink-hero-card rounded-[22px] p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#FF6B6B]">
+            24×7 BHARAT CONNECT CARE
+          </p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
             Help &amp; Support Center
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-lg">
+          <p className="text-xs sm:text-sm text-white/75 max-w-lg">
             Raise a BBPS complaint if your payment was debited without recharge/bill credit, or track an existing ticket in real time.
           </p>
         </div>
@@ -103,7 +106,7 @@ export default function SupportPage({ meta }) {
           height="120"
           loading="lazy"
           decoding="async"
-          className="h-24 w-32 object-cover rounded-xl shrink-0"
+          className="h-24 w-36 object-cover rounded-xl border border-white/20 shadow-lg shrink-0"
         />
       </div>
 

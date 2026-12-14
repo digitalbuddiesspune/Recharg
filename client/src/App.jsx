@@ -23,7 +23,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<PortalLayout meta={meta} />}>
-        <Route index element={<HomePage />} />
+        <Route index element={<HomePage meta={meta} />} />
         <Route path="recharge" element={<RechargePage onRefreshMeta={loadMeta} />} />
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="wallet" element={<WalletPage />} />

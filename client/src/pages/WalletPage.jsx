@@ -54,9 +54,9 @@ export default function WalletPage() {
         </button>
       </div>
 
-      {/* Balance Summary Card with 3D Passbook Visual */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#990000] via-[#C80000] to-[#E40000] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm overflow-hidden">
-        <div className="flex items-center gap-3.5">
+      {/* Metallic Crimson-Ink Balance Card (mirrors Recharg mobile_app WalletScreen) */}
+      <div className="crimson-hero-card rounded-[22px] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="flex items-center gap-4">
           <img
             src="/images/Smartphone,%20Receipt%20and%20Rupee%20Coin.webp"
             alt="Digital wallet passbook illustration"
@@ -64,28 +64,27 @@ export default function WalletPage() {
             height="80"
             loading="lazy"
             decoding="async"
-            className="h-14 w-12 rounded-xl object-cover border border-white/30 shadow-xs shrink-0"
+            className="h-16 w-14 rounded-xl object-cover border border-white/25 shadow-md shrink-0"
           />
           <div>
-            <p className="text-xs text-red-100">Available Account Balance</p>
-            <p className="text-xl sm:text-2xl font-bold tabular-nums mt-0.5">
+            <p className="text-xs text-white/75 font-medium">Available Account Balance</p>
+            <p className="text-2xl sm:text-3xl font-black tabular-nums mt-0.5 tracking-tight">
               {formatINR(ledger?.currentBalance ?? 0)}
+            </p>
+            <p className="text-xs text-white/70 mt-1">
+              {ledger?.currency || "INR"} · {ledger?.transaction?.length || 0} ledger entries · {refunds.length} refund alerts
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-5 text-xs text-white">
-          <div>
-            <p className="text-red-200">Currency</p>
-            <p className="text-sm font-bold">{ledger?.currency || "INR"}</p>
-          </div>
-          <div>
-            <p className="text-red-200">Ledger Entries</p>
-            <p className="text-sm font-bold tabular-nums">{ledger?.transaction?.length || 0}</p>
-          </div>
-          <div>
-            <p className="text-red-200">Refund Alerts</p>
-            <p className="text-sm font-bold tabular-nums">{refunds.length}</p>
-          </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => loadPassbook()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-red-50 px-3.5 py-2 text-xs font-extrabold text-[#111318] transition-colors"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 text-[#E40000] ${loading ? "animate-spin" : ""}`} />
+            Sync Passbook
+          </button>
         </div>
       </div>
 

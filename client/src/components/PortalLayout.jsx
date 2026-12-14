@@ -321,10 +321,10 @@ export default function PortalLayout({ meta }) {
               </button>
             </div>
 
-            {/* Balance Card inside Sidebar */}
-            <div className="mx-4 mt-4 rounded-xl bg-gradient-to-r from-[#C80000] to-[#E40000] text-white p-3.5 flex items-center justify-between">
+            {/* Balance Card inside Sidebar (metallic crimson-ink card) */}
+            <div className="mx-4 mt-4 rounded-2xl crimson-hero-card text-white p-4 flex items-center justify-between">
               <div>
-                <p className="text-xs text-red-100">Available Balance</p>
+                <p className="text-xs text-white/75">Available Balance</p>
                 <p className="text-lg font-bold tabular-nums mt-0.5">
                   {formatINR(meta?.stats?.currentBalance ?? 0)}
                 </p>
@@ -332,7 +332,7 @@ export default function PortalLayout({ meta }) {
               <Link
                 to="/wallet"
                 onClick={() => setSidebarOpen(false)}
-                className="rounded-full bg-white text-[#E40000] px-3 py-1 text-xs font-bold hover:bg-red-50 transition-colors"
+                className="rounded-full bg-white text-[#111318] px-3 py-1.5 text-xs font-bold hover:bg-red-50 transition-colors"
               >
                 Passbook
               </Link>
@@ -417,18 +417,118 @@ export default function PortalLayout({ meta }) {
         </div>
       )}
 
-      {/* Main Route Content — Note: HomePage uses full-bleed white hero then padded sections */}
-      <main className="flex-1 w-full">
+      {/* Main Route Content — extra bottom padding on mobile for floating 3D nav bar */}
+      <main className="flex-1 w-full pb-24 md:pb-6">
         <Outlet />
       </main>
 
-      {/* Floating Help FAB (like Airtel's bottom-right green WhatsApp FAB) */}
+      {/* Mobile Floating 3D Rounded Bottom Navigation Bar (mirrors mobile_app & DadapayApp) */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pt-1 pointer-events-none"
+      >
+        <div className="relative mx-auto max-w-md pointer-events-auto">
+          <div className="grid grid-cols-5 items-center rounded-[26px] bg-white/95 backdrop-blur-md border border-[#E6E9F0] shadow-[0_8px_28px_rgba(17,19,24,0.16)] px-1.5 py-2">
+            <NavLink
+              to="/"
+              end
+              className="flex flex-col items-center gap-1"
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`h-7 px-3.5 rounded-full flex items-center justify-center transition-all ${
+                      isActive ? "ink-tile text-white" : "text-slate-400"
+                    }`}
+                  >
+                    <Home className="h-4 w-4" />
+                  </span>
+                  <span className={`text-[11px] leading-none ${isActive ? "font-extrabold text-[#111318]" : "font-semibold text-slate-400"}`}>
+                    Home
+                  </span>
+                </>
+              )}
+            </NavLink>
+
+            <NavLink
+              to="/payments"
+              className="flex flex-col items-center gap-1"
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`h-7 px-3.5 rounded-full flex items-center justify-center transition-all ${
+                      isActive ? "ink-tile text-white" : "text-slate-400"
+                    }`}
+                  >
+                    <ReceiptText className="h-4 w-4" />
+                  </span>
+                  <span className={`text-[11px] leading-none ${isActive ? "font-extrabold text-[#111318]" : "font-semibold text-slate-400"}`}>
+                    History
+                  </span>
+                </>
+              )}
+            </NavLink>
+
+            {/* Center slot spacer for socketed crimson Pay FAB */}
+            <div className="flex flex-col items-center justify-end h-full pt-5">
+              <span className="text-[11px] font-extrabold text-[#111318] leading-none">Pay</span>
+            </div>
+
+            <NavLink
+              to="/wallet"
+              className="flex flex-col items-center gap-1"
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`h-7 px-3.5 rounded-full flex items-center justify-center transition-all ${
+                      isActive ? "ink-tile text-white" : "text-slate-400"
+                    }`}
+                  >
+                    <Wallet className="h-4 w-4" />
+                  </span>
+                  <span className={`text-[11px] leading-none ${isActive ? "font-extrabold text-[#111318]" : "font-semibold text-slate-400"}`}>
+                    Wallet
+                  </span>
+                </>
+              )}
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="flex flex-col items-center gap-1"
+            >
+              <span className="h-7 px-3.5 rounded-full flex items-center justify-center text-slate-400">
+                <UserCircle2 className="h-4 w-4" />
+              </span>
+              <span className="text-[11px] font-semibold text-slate-400 leading-none">
+                Account
+              </span>
+            </button>
+          </div>
+
+          {/* Socketed Center Glossy Crimson Pay FAB */}
+          <Link
+            to="/recharge"
+            aria-label="Quick Pay & Recharge"
+            className="absolute -top-6 left-1/2 -translate-x-1/2 h-14 w-14 rounded-full bg-white p-1 shadow-[0_10px_22px_rgba(228,0,0,0.34)] flex items-center justify-center"
+          >
+            <span className="h-full w-full rounded-full ink-tile-crimson text-white flex items-center justify-center">
+              <Zap className="h-6 w-6 fill-white" />
+            </span>
+          </Link>
+        </div>
+      </nav>
+
+      {/* Floating Help FAB */}
       <Link
         to="/support"
         aria-label="Need Help? Contact Support"
-        className="no-print fixed bottom-5 right-5 z-30 h-12 w-12 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-lg flex items-center justify-center transition-transform hover:scale-105"
+        className="no-print fixed bottom-24 md:bottom-5 right-4 md:right-5 z-30 h-11 w-11 md:h-12 md:w-12 rounded-full bg-[#111318] hover:bg-[#E40000] text-white shadow-lg flex items-center justify-center transition-all hover:scale-105 border border-white/15"
       >
-        <MessageCircle className="h-6 w-6" aria-hidden="true" />
+        <MessageCircle className="h-5 w-5 md:h-6 md:w-6" aria-hidden="true" />
       </Link>
     </div>
   );

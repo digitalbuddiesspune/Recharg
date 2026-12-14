@@ -4,7 +4,7 @@
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #f4f6fb;
-    color: #0f172a;
+    color: #111318;
   }
 
   input:focus-visible,
@@ -15,6 +15,55 @@
     outline: 2px solid #e40000;
     outline-offset: 2px;
   }
+}
+
+/* Recharg Red & Black 3D Ink Design System (mirrors mobile_app & DadapayApp) */
+.ink-tile {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #2c2f3a 0%, #111318 100%);
+  box-shadow: 0 6px 14px rgba(17, 19, 24, 0.24);
+}
+.ink-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 48% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.ink-tile-crimson {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f21a1a 0%, #c40000 100%);
+  box-shadow: 0 6px 16px rgba(228, 0, 0, 0.28);
+}
+.ink-tile-crimson::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 48% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.ink-hero-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1f212a 0%, #101218 55%, #07080b 100%);
+  box-shadow: 0 18px 36px rgba(7, 8, 11, 0.32);
+}
+
+.crimson-hero-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #181920 0%, #6b0000 52%, #e40000 100%);
+  box-shadow: 0 16px 32px rgba(228, 0, 0, 0.22);
+}
+
+.surface-card {
+  background: #ffffff;
+  border: 1px solid #e6e9f0;
+  box-shadow: 0 4px 16px rgba(17, 19, 24, 0.04);
 }
 
 .table-wrapper {

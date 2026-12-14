@@ -64,29 +64,56 @@ export default function PaymentsPage() {
     });
   }
 
+  const totalSpentPaise = transactions
+    .filter((t) => t.txnStatus !== "FAILURE")
+    .reduce((sum, t) => sum + Number(t.amountInfo?.amount || 0), 0);
+  const refundedPaise = transactions
+    .filter((t) => t.txnStatus === "REFUNDED")
+    .reduce((sum, t) => sum + Number(t.amountInfo?.amount || 0), 0);
+
   return (
     <div className="w-full px-4 sm:px-6 lg:px-24 py-6 space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+      {/* Dark Crimson-Ink Summary Hero (mirrors Recharg mobile_app HistoryScreen) */}
+      <div className="crimson-hero-card rounded-[22px] p-5 sm:p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-1">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/70">
+            BBPS PAYMENTS OVERVIEW
+          </p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
             My Payments &amp; Order Tracking
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-white/80">
             Track any recharge or bill payment in real time, repeat orders, or report an issue.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={loadTransactions}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start transition-colors"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Refresh
-        </button>
+
+        <div className="flex flex-wrap items-center gap-5">
+          <div>
+            <p className="text-xs text-white/70">Total Spent</p>
+            <p className="text-xl sm:text-2xl font-black tabular-nums">
+              {formatRupeesFromPaise(totalSpentPaise)}
+            </p>
+          </div>
+          <div className="h-9 w-px bg-white/20 hidden sm:block" />
+          <div>
+            <p className="text-xs text-white/70">Refunded</p>
+            <p className="text-xl sm:text-2xl font-black text-emerald-300 tabular-nums">
+              {formatRupeesFromPaise(refundedPaise)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={loadTransactions}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-red-50 px-3.5 py-2 text-xs font-extrabold text-[#111318] transition-colors"
+          >
+            <RefreshCw className="h-3.5 w-3.5 text-[#E40000]" />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Track Payment Search Box */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
+      <section className="surface-card rounded-[20px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Track a Payment</h2>
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
