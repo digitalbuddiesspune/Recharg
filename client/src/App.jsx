@@ -1,0 +1,35 @@
+import { useCallback, useEffect, useState } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import PortalLayout from "./components/PortalLayout";
+import HomePage from "./pages/HomePage";
+import RechargePage from "./pages/RechargePage";
+import PaymentsPage from "./pages/PaymentsPage";
+import WalletPage from "./pages/WalletPage";
+import SupportPage from "./pages/SupportPage";
+import { portalApi } from "./lib/api";
+
+export default function App() {
+  const [meta, setMeta] = useState(null);
+
+  const loadMeta = useCallback(async () => {
+    const res = await portalApi.getMeta();
+    if (res.ok) setMeta(res.data);
+  }, []);
+
+  useEffect(() => {
+    loadMeta();
+  }, [loadMeta]);
+
+  return (
+    <Routes>
+      <Route element={<PortalLayout meta={meta} />}>
+        <Route index element={<HomePage />} />
+        <Route path="recharge" element={<RechargePage onRefreshMeta={loadMeta} />} />
+        <Route path="payments" element={<PaymentsPage />} />
+        <Route path="wallet" element={<WalletPage />} />
+        <Route path="support" element={<SupportPage meta={meta} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
