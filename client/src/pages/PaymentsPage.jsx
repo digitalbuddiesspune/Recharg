@@ -5,7 +5,7 @@ import { portalApi, formatRupeesFromPaise } from "../lib/api";
 import OperatorLogo from "../components/OperatorLogo";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400";
 
 const STATUS_BADGE = {
   SUCCESS: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -68,15 +68,17 @@ export default function PaymentsPage() {
     <div className="w-full px-4 sm:px-6 lg:px-24 py-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">My Payments &amp; Order Tracking</h1>
-          <p className="text-base text-slate-500 mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            My Payments &amp; Order Tracking
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Track any recharge or bill payment in real time, repeat orders, or report an issue.
           </p>
         </div>
         <button
           type="button"
           onClick={loadTransactions}
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-base font-medium text-slate-700 hover:bg-slate-50 self-start"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start transition-colors"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
@@ -84,10 +86,10 @@ export default function PaymentsPage() {
       </div>
 
       {/* Track Payment Search Box */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-[0_2px_10px_rgba(0,41,112,0.03)] space-y-3">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-slate-900">Track a Payment</h2>
-          <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-base">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Track a Payment</h2>
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
             {[
               { id: "TRANS_REF_ID", label: "By Transaction ID" },
               { id: "MOBILE_NO", label: "By Mobile Number" },
@@ -96,8 +98,8 @@ export default function PaymentsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setMode(tab.id)}
-                className={`rounded px-2.5 py-1 font-medium transition-colors ${
-                  mode === tab.id ? "bg-white text-sky-700 shadow-2xs" : "text-slate-600"
+                className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                  mode === tab.id ? "bg-white text-[#E40000] shadow-2xs" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 {tab.label}
@@ -107,9 +109,9 @@ export default function PaymentsPage() {
         </div>
 
         <search>
-          <form onSubmit={handleTrack} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <form onSubmit={handleTrack} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className={mode === "MOBILE_NO" ? "sm:col-span-5" : "sm:col-span-9"}>
-              <label htmlFor="track-input" className="block text-base font-medium text-slate-700 mb-1">
+              <label htmlFor="track-input" className="block text-xs font-medium text-slate-700 mb-1">
                 {mode === "TRANS_REF_ID" ? "Transaction ID" : "10-Digit Mobile Number"}
               </label>
               <input
@@ -132,7 +134,7 @@ export default function PaymentsPage() {
             {mode === "MOBILE_NO" && (
               <>
                 <div className="sm:col-span-2">
-                  <label htmlFor="tr-from" className="block text-base font-medium text-slate-700 mb-1">From</label>
+                  <label htmlFor="tr-from" className="block text-xs font-medium text-slate-700 mb-1">From</label>
                   <input
                     id="tr-from"
                     type="date"
@@ -143,7 +145,7 @@ export default function PaymentsPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label htmlFor="tr-to" className="block text-base font-medium text-slate-700 mb-1">To</label>
+                  <label htmlFor="tr-to" className="block text-xs font-medium text-slate-700 mb-1">To</label>
                   <input
                     id="tr-to"
                     type="date"
@@ -160,7 +162,7 @@ export default function PaymentsPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-black px-4 py-2.5 text-base font-bold uppercase tracking-wider text-white hover:bg-[#E40000] disabled:opacity-50 transition-colors"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-black px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#E40000] disabled:opacity-50 transition-colors"
               >
                 <Search className="h-3.5 w-3.5" />
                 {loading ? "Searching..." : "Check Status"}
@@ -172,35 +174,35 @@ export default function PaymentsPage() {
         {notice && (
           <div
             role={notice.type === "error" ? "alert" : "status"}
-            className={`rounded-md border px-3 py-2 text-base flex items-center gap-2 ${
+            className={`rounded-lg border px-3 py-2 text-xs font-medium flex items-center gap-2 ${
               notice.type === "error"
                 ? "border-rose-200 bg-rose-50 text-rose-800"
                 : "border-emerald-200 bg-emerald-50 text-emerald-800"
             }`}
           >
-            {notice.type === "error" ? <AlertCircle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+            {notice.type === "error" ? <AlertCircle className="h-3.5 w-3.5 shrink-0" /> : <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
             {notice.text}
           </div>
         )}
 
         {trackResults && trackResults.length > 0 && (
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+          <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
             {trackResults.map((t) => (
-              <div key={t.txnReferenceId} className="p-3 bg-sky-50/40 flex flex-wrap items-center justify-between gap-3">
+              <div key={t.txnReferenceId} className="p-3.5 bg-[#FEF2F2]/40 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-base font-semibold text-slate-900">
-                    {t.billerName || t.billerId} • <span className="font-mono text-sky-700">{t.txnReferenceId}</span>
+                  <p className="text-sm font-bold text-slate-900">
+                    {t.billerName || t.billerId} • <span className="font-mono text-xs text-[#E40000]">{t.txnReferenceId}</span>
                   </p>
-                  <p className="text-base text-slate-500">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Mobile: {t.mobile} • Approval Ref: {t.approvalRefNumber}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-base font-semibold text-slate-900 tabular-nums">
+                  <span className="text-sm font-bold text-slate-900 tabular-nums">
                     {formatRupeesFromPaise(t.amount)}
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-base font-medium ${
+                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                       STATUS_BADGE[t.txnStatus] || "bg-slate-100 text-slate-700 border-slate-200"
                     }`}
                   >
@@ -214,78 +216,78 @@ export default function PaymentsPage() {
       </section>
 
       {/* Full Payment History */}
-      <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900">
+      <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
             Payment History ({transactions.length})
           </h2>
         </div>
 
         {transactions.length === 0 ? (
-          <div className="p-6 text-center space-y-2">
-            <p className="text-base text-slate-500">You haven't made any recharges or bill payments yet.</p>
+          <div className="p-6 text-center space-y-2.5">
+            <p className="text-xs sm:text-sm text-slate-500">You haven&apos;t made any recharges or bill payments yet.</p>
             <Link
               to="/recharge"
-              className="inline-flex items-center rounded-md bg-sky-600 px-3 py-1.5 text-base font-medium text-white hover:bg-sky-700"
+              className="inline-flex items-center rounded-lg bg-black hover:bg-[#E40000] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors"
             >
               Start a Recharge
             </Link>
           </div>
         ) : (
           <div tabIndex={0} role="region" aria-label="Payment History" className="table-wrapper">
-            <table className="text-base text-left">
+            <table className="text-xs sm:text-sm text-left">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                  <th scope="col" className="px-4 py-2.5 font-semibold">Service / Operator</th>
+                <tr className="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                  <th scope="col" className="px-5 py-2.5 font-semibold">Service / Operator</th>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Transaction ID</th>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Mode</th>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Amount</th>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
                   <th scope="col" className="px-3 py-2.5 font-semibold">Date</th>
-                  <th scope="col" className="px-4 py-2.5 font-semibold text-right">Actions</th>
+                  <th scope="col" className="px-5 py-2.5 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {transactions.map((t) => (
                   <tr key={t._id} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-2.5">
+                    <td className="px-5 py-3">
                       <div className="flex items-center gap-2.5">
                         <OperatorLogo billerId={t.billerId} name={t.billerName} size="sm" />
                         <div>
-                          <p className="font-semibold text-slate-900">{t.billerName || t.billerId}</p>
-                          <p className="text-slate-500">{t.inputParams?.[0]?.paramValue || t.billerCategory}</p>
+                          <p className="text-sm font-bold text-slate-900">{t.billerName || t.billerId}</p>
+                          <p className="text-xs text-slate-500 font-mono">{t.inputParams?.[0]?.paramValue || t.billerCategory}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-slate-700">{t.txnRefId}</td>
-                    <td className="px-3 py-2.5 text-slate-600">{t.paymentMethod?.paymentMode}</td>
-                    <td className="px-3 py-2.5 font-semibold text-slate-900 tabular-nums">
+                    <td className="px-3 py-3 text-xs font-mono text-slate-700">{t.txnRefId}</td>
+                    <td className="px-3 py-3 text-xs text-slate-600">{t.paymentMethod?.paymentMode}</td>
+                    <td className="px-3 py-3 text-sm font-bold text-slate-900 tabular-nums">
                       {formatRupeesFromPaise(t.amountInfo?.amount)}
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-3">
                       <span
-                        className={`inline-flex rounded-full border px-2 py-0.5 text-base font-medium ${
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                           STATUS_BADGE[t.txnStatus] || "bg-slate-100 text-slate-700 border-slate-200"
                         }`}
                       >
                         {t.txnStatus}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-3 text-xs text-slate-500 whitespace-nowrap">
                       {new Date(t.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
                     </td>
-                    <td className="px-4 py-2.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="px-5 py-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-3 text-xs">
                         <Link
                           to={`/recharge?category=${encodeURIComponent(t.billerCategory || "Mobile Prepaid")}&billerId=${t.billerId}`}
-                          className="inline-flex items-center gap-1 text-sky-700 hover:underline font-medium"
+                          className="inline-flex items-center gap-1 text-[#E40000] hover:underline font-semibold"
                         >
                           <RotateCcw className="h-3 w-3" />
                           Repeat
                         </Link>
                         <Link
                           to={`/support?txnRefId=${t.txnRefId}`}
-                          className="inline-flex items-center gap-1 text-slate-600 hover:text-rose-700 font-medium"
+                          className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-semibold"
                         >
                           <LifeBuoy className="h-3 w-3" />
                           Help

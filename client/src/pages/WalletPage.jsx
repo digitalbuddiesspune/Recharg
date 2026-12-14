@@ -3,7 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, BellRing, RefreshCw } from "lucide-react";
 import { portalApi, formatINR, formatRupeesFromPaise } from "../lib/api";
 
 const INPUT_CLS =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900";
 
 export default function WalletPage() {
   const today = new Date().toISOString().slice(0, 10);
@@ -37,15 +37,17 @@ export default function WalletPage() {
     <div className="w-full px-4 sm:px-6 lg:px-24 py-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Wallet &amp; Passbook</h1>
-          <p className="text-base text-slate-500 mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Wallet &amp; Passbook
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             View your available balance, bill payment debits, and automatic BBPS refund credits.
           </p>
         </div>
         <button
           type="button"
           onClick={() => loadPassbook()}
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-base font-medium text-slate-700 hover:bg-slate-50 self-start"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 self-start transition-colors"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -65,24 +67,24 @@ export default function WalletPage() {
             className="h-14 w-12 rounded-xl object-cover border border-white/30 shadow-xs shrink-0"
           />
           <div>
-            <p className="text-base text-sky-200">Available Account Balance</p>
-            <p className="text-2xl sm:text-3xl font-bold tabular-nums mt-0.5">
+            <p className="text-xs text-red-100">Available Account Balance</p>
+            <p className="text-xl sm:text-2xl font-bold tabular-nums mt-0.5">
               {formatINR(ledger?.currentBalance ?? 0)}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4 text-base text-sky-100">
+        <div className="flex items-center gap-5 text-xs text-white">
           <div>
-            <p className="text-sky-300">Currency</p>
-            <p className="font-semibold">{ledger?.currency || "INR"}</p>
+            <p className="text-red-200">Currency</p>
+            <p className="text-sm font-bold">{ledger?.currency || "INR"}</p>
           </div>
           <div>
-            <p className="text-sky-300">Ledger Entries</p>
-            <p className="font-semibold tabular-nums">{ledger?.transaction?.length || 0}</p>
+            <p className="text-red-200">Ledger Entries</p>
+            <p className="text-sm font-bold tabular-nums">{ledger?.transaction?.length || 0}</p>
           </div>
           <div>
-            <p className="text-sky-300">Refund Alerts</p>
-            <p className="font-semibold tabular-nums">{refunds.length}</p>
+            <p className="text-red-200">Refund Alerts</p>
+            <p className="text-sm font-bold tabular-nums">{refunds.length}</p>
           </div>
         </div>
       </div>
@@ -90,18 +92,18 @@ export default function WalletPage() {
       {/* Passbook Filters */}
       <form
         onSubmit={loadPassbook}
-        className="rounded-xl border border-slate-200 bg-white p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+        className="rounded-2xl border border-slate-200/80 bg-white p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
       >
         <div>
-          <label htmlFor="pb-from" className="block text-base font-medium text-slate-700 mb-1">From Date</label>
+          <label htmlFor="pb-from" className="block text-xs font-medium text-slate-700 mb-1">From Date</label>
           <input id="pb-from" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className={INPUT_CLS} />
         </div>
         <div>
-          <label htmlFor="pb-to" className="block text-base font-medium text-slate-700 mb-1">To Date</label>
+          <label htmlFor="pb-to" className="block text-xs font-medium text-slate-700 mb-1">To Date</label>
           <input id="pb-to" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className={INPUT_CLS} />
         </div>
         <div>
-          <label htmlFor="pb-type" className="block text-base font-medium text-slate-700 mb-1">Entry Type</label>
+          <label htmlFor="pb-type" className="block text-xs font-medium text-slate-700 mb-1">Entry Type</label>
           <select id="pb-type" value={transType} onChange={(e) => setTransType(e.target.value)} className={INPUT_CLS}>
             <option value="">All Activity</option>
             <option value="DR">Payments Made (Debit)</option>
@@ -111,7 +113,7 @@ export default function WalletPage() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-black px-4 py-2 text-base font-bold uppercase tracking-wider text-white hover:bg-[#E40000] transition-colors"
+          className="rounded-lg bg-black px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#E40000] transition-colors"
         >
           Apply Filter
         </button>
@@ -119,19 +121,19 @@ export default function WalletPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Passbook Entries */}
-        <section className="lg:col-span-8 rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-100">
-            <h2 className="text-xl font-bold text-slate-900">Passbook Statement</h2>
+        <section className="lg:col-span-8 rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+          <div className="px-5 py-3.5 border-b border-slate-100">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Passbook Statement</h2>
           </div>
           {!ledger?.transaction?.length ? (
-            <p className="p-5 text-base text-slate-500">No entries found in this date range.</p>
+            <p className="p-5 text-xs sm:text-sm text-slate-500">No entries found in this date range.</p>
           ) : (
             <div className="divide-y divide-slate-100">
               {ledger.transaction.map((entry) => {
                 const isCredit = entry.transType === "CR";
                 return (
-                  <div key={entry.transactionId} className="px-4 py-3 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  <div key={entry.transactionId} className="px-5 py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <span
                         className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ${isCredit ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
                           }`}
@@ -143,16 +145,16 @@ export default function WalletPage() {
                         )}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-base font-semibold text-slate-900 truncate">
+                        <p className="text-sm font-bold text-slate-900 truncate">
                           {entry.remarks || (isCredit ? "Account Credit" : "Bill Payment")}
                         </p>
-                        <p className="text-base text-slate-500 font-mono truncate">
+                        <p className="text-xs text-slate-500 font-mono truncate">
                           {entry.transactionId} • {entry.datetime}
                         </p>
                       </div>
                     </div>
                     <p
-                      className={`text-base font-bold tabular-nums shrink-0 ${isCredit ? "text-emerald-700" : "text-slate-900"
+                      className={`text-sm sm:text-base font-bold tabular-nums shrink-0 ${isCredit ? "text-emerald-700" : "text-slate-900"
                         }`}
                     >
                       {isCredit ? "+" : "-"}
@@ -166,33 +168,33 @@ export default function WalletPage() {
         </section>
 
         {/* Refund & Push Status Updates */}
-        <section className="lg:col-span-4 rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2">
-            <BellRing className="h-4 w-4 text-sky-600" />
-            <h2 className="text-xl font-bold text-slate-900">Refund &amp; Status Updates</h2>
+        <section className="lg:col-span-4 rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
+            <BellRing className="h-4 w-4 text-[#E40000]" />
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Refund &amp; Status Updates</h2>
           </div>
           {refunds.length === 0 ? (
-            <p className="p-4 text-base text-slate-500">
+            <p className="p-5 text-xs sm:text-sm text-slate-500">
               Any automatic BBPS refund or delayed payment confirmation updates will appear here.
             </p>
           ) : (
             <div className="divide-y divide-slate-100">
               {refunds.slice(0, 8).map((r) => (
-                <div key={r._id} className="p-3.5 space-y-1">
+                <div key={r._id} className="p-4 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-base font-medium ${r.eventType === "REFUND"
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.eventType === "REFUND"
                         ? "bg-indigo-50 text-indigo-700"
                         : "bg-emerald-50 text-emerald-700"
                         }`}
                     >
                       {r.eventType === "REFUND" ? "Refund Processed" : r.responseReason}
                     </span>
-                    <span className="text-base font-semibold text-slate-900 tabular-nums">
+                    <span className="text-sm font-bold text-slate-900 tabular-nums">
                       {formatRupeesFromPaise(r.respAmount)}
                     </span>
                   </div>
-                  <p className="text-base font-mono text-slate-600">{r.txnRefId}</p>
+                  <p className="text-xs font-mono text-slate-500">{r.txnRefId}</p>
                 </div>
               ))}
             </div>

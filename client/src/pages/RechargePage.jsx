@@ -493,8 +493,8 @@ export default function RechargePage({ onRefreshMeta }) {
                   <CheckCircle2 className="h-5 w-5" />
                 </span>
                 <div>
-                  <h1 className="text-base font-bold text-slate-900">Payment Successful</h1>
-                  <p className="text-xs text-slate-500">{receipt.paidAt}</p>
+                  <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Payment Successful</h1>
+                  <p className="text-xs sm:text-sm text-slate-500">{receipt.paidAt}</p>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
@@ -644,9 +644,9 @@ export default function RechargePage({ onRefreshMeta }) {
                 <CategoryIcon category={activeCategory} className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <h1 className="text-sm font-bold text-slate-900 truncate">{activeCategory}</h1>
+                <h1 className="text-base font-bold text-slate-900 tracking-tight truncate">{activeCategory}</h1>
                 <p className="text-xs text-slate-500 truncate">
-                  {selectedBiller?.billerName || "Select operator to continue"}
+                  {selectedBiller?.billerName || "Enter number to auto-detect operator"}
                 </p>
               </div>
             </div>
@@ -1024,11 +1024,11 @@ export default function RechargePage({ onRefreshMeta }) {
             <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#E40000]" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   Enter Mobile Number to View Plans
                 </h2>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
                 Type a 10-digit Indian mobile number on the left — your telecom operator, circle, and matching recharge plans will load automatically.
               </p>
             </section>
@@ -1044,7 +1044,7 @@ export default function RechargePage({ onRefreshMeta }) {
                     <span className="mx-1 text-slate-400">›</span>
                     <span className="text-slate-700 font-medium">All packs</span>
                   </p>
-                  <h2 className="mt-1 text-base font-bold text-slate-800">
+                  <h2 className="mt-1 text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                     Recharge Packs
                   </h2>
                 </div>
@@ -1265,7 +1265,7 @@ export default function RechargePage({ onRefreshMeta }) {
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <ReceiptText className="h-4 w-4 text-[#E40000]" aria-hidden="true" />
-                  <h2 className="text-sm font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                     {fetchedBill?.billerResponse
                       ? "Live Bill Details"
                       : isFetchMandatory
@@ -1430,10 +1430,10 @@ export default function RechargePage({ onRefreshMeta }) {
           {/* Compact Recent Recharges / Quick Repeat Panel (fills bottom right cleanly!) */}
           <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs space-y-2.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <h2 className="text-base font-bold text-slate-900 tracking-tight">
                 Recent Payments &amp; Quick Repeat
               </h2>
-              <Link to="/payments" className="text-xs font-semibold text-[#E40000] hover:underline">
+              <Link to="/payments" className="text-xs font-bold uppercase tracking-wider text-[#E40000] hover:underline">
                 View All →
               </Link>
             </div>

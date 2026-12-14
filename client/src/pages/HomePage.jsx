@@ -226,30 +226,30 @@ export default function HomePage() {
 
   return (
     <div className="w-full">
-      {/* 1. FULL-BLEED WHITE SPLIT HERO CAROUSEL (Airtel.in exact layout) */}
+      {/* 1. FULL-BLEED WHITE SPLIT HERO CAROUSEL (Desktop + Airtel Mobile Wave Layout) */}
       <section className="relative w-full bg-white border-b border-slate-200/70 overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[360px] sm:min-h-[410px]">
-          {/* Left Hero Copy + Black CTA + Prev/Next Carousel Controls */}
-          <div className="lg:col-span-6 px-4 sm:px-6 lg:pl-24 lg:pr-10 py-10 sm:py-14 flex flex-col justify-between gap-8 z-10">
-            <div className="space-y-4 max-w-lg">
-              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:min-h-[410px]">
+          {/* Left / Top Hero Copy + Black CTA */}
+          <div className="lg:col-span-6 px-5 sm:px-6 lg:pl-24 lg:pr-10 pt-7 pb-5 lg:py-14 flex flex-col justify-between gap-6 lg:gap-8 z-10">
+            <div className="space-y-3 sm:space-y-4 max-w-lg">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
                 {slide.title}
               </h1>
-              <p className="text-base text-slate-600 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 {slide.subtitle}
               </p>
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <Link
                   to={slide.to}
-                  className="inline-flex items-center justify-center rounded-md bg-black hover:bg-slate-800 text-white px-7 py-3 text-base font-bold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center justify-center rounded-lg bg-black hover:bg-slate-800 text-white px-6 py-2.5 sm:px-7 sm:py-3 text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors"
                 >
                   {slide.cta}
                 </Link>
               </div>
             </div>
 
-            {/* Circular Black Carousel Controls (like ← 2/11 →) */}
-            <div className="flex items-center gap-4 pt-2">
+            {/* Desktop Circular Black Carousel Controls */}
+            <div className="hidden lg:flex items-center gap-4 pt-2">
               <button
                 type="button"
                 onClick={prevSlide}
@@ -258,7 +258,7 @@ export default function HomePage() {
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
-              <span className="text-base font-semibold text-slate-700 tabular-nums">
+              <span className="text-sm font-semibold text-slate-700 tabular-nums">
                 {slideIdx + 1}/{HERO_SLIDES.length}
               </span>
               <button
@@ -272,9 +272,19 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Curved Crimson Panel + Generated 3D Showcase Image */}
-          <div className="lg:col-span-6 relative bg-gradient-to-br from-[#C40000] via-[#E40000] to-[#7D0000] flex items-center justify-center p-6 sm:p-10 lg:pr-24 overflow-hidden">
-            {/* Organic White Curved Left Edge on Desktop (signature Airtel wave) */}
+          {/* Right / Bottom Curved Crimson Panel + Generated 3D Showcase Image */}
+          <div className="lg:col-span-6 relative bg-gradient-to-br from-[#C40000] via-[#E40000] to-[#7D0000] flex flex-col items-center justify-center pt-16 pb-7 px-5 sm:px-10 lg:py-10 lg:pr-24 overflow-hidden">
+            {/* Mobile Horizontal Top White S-Curve Wave (matches Airtel mobile screenshot) */}
+            <svg
+              viewBox="0 0 420 90"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="lg:hidden absolute top-0 left-0 w-full h-16 text-white fill-current pointer-events-none z-10"
+            >
+              <path d="M0,0 L420,0 L420,25 C315,-10 185,95 0,68 Z" />
+            </svg>
+
+            {/* Desktop Vertical Left White S-Curve Wave */}
             <svg
               viewBox="0 0 120 420"
               preserveAspectRatio="none"
@@ -291,40 +301,63 @@ export default function HomePage() {
                 width="480"
                 height="320"
                 loading="eager"
-                className="w-full h-56 sm:h-64 object-cover rounded-2xl shadow-2xl border-2 border-white/25"
+                className="w-full h-48 sm:h-64 object-cover rounded-2xl shadow-2xl border-2 border-white/25"
               />
-              {/* Floating Red Badge Stamp (inspired by Airtel's Exclusive Offer stamp) */}
-              <div className="hidden sm:flex flex-col items-center justify-center absolute -bottom-3 -right-3 rounded-xl bg-[#E40000] border-2 border-white px-4 py-2 text-white shadow-xl -rotate-3">
-                <span className="text-base font-bold tracking-widest uppercase leading-none">
+              {/* Floating Red Badge Stamp */}
+              <div className="flex flex-col items-center justify-center absolute -bottom-2.5 -right-2 sm:-bottom-3 sm:-right-3 rounded-xl bg-[#E40000] border-2 border-white px-3 py-1.5 sm:px-4 sm:py-2 text-white shadow-xl -rotate-3">
+                <span className="text-[10px] sm:text-xs font-bold tracking-widest uppercase leading-none">
                   {slide.badgeTop}
                 </span>
-                <span className="text-base font-extrabold tracking-wide uppercase leading-tight">
+                <span className="text-xs sm:text-base font-extrabold tracking-wide uppercase leading-tight">
                   {slide.badgeBottom}
                 </span>
               </div>
+            </div>
+
+            {/* Mobile Carousel Controls overlaid cleanly at bottom-left of crimson panel */}
+            <div className="lg:hidden relative z-10 w-full max-w-md flex items-center gap-3 mt-4">
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous slide"
+                className="h-8 w-8 rounded-full bg-black text-white flex items-center justify-center shadow-md"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <span className="text-xs font-bold text-white/95 tabular-nums">
+                {slideIdx + 1}/{HERO_SLIDES.length}
+              </span>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next slide"
+                className="h-8 w-8 rounded-full bg-black text-white flex items-center justify-center shadow-md"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. CENTERED CIRCULAR SERVICE ICON STRIP ("Recharge or pay a bill") */}
-      <section className="w-full px-4 sm:px-6 lg:px-24 py-10 space-y-8">
-        <div className="text-center space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+      {/* 2. CIRCULAR SERVICE ICON GRID (4-col on mobile, centered flex strip on desktop) */}
+      <section className="w-full px-4 sm:px-6 lg:px-24 py-8 sm:py-10 space-y-8">
+        <div className="space-y-5 sm:space-y-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-left sm:text-center">
             Recharge or pay a bill
           </h2>
 
-          <div className="flex flex-wrap items-start justify-center gap-5 sm:gap-7">
+          <div className="grid grid-cols-4 sm:flex sm:flex-wrap sm:items-start sm:justify-center gap-x-2 gap-y-5 sm:gap-7">
             {SERVICE_CATEGORIES.map((cat) => (
               <Link
                 key={cat.key}
                 to={`/recharge?category=${encodeURIComponent(cat.key)}`}
-                className="group flex flex-col items-center gap-2.5 w-24 text-center"
+                className="group flex flex-col items-center gap-2 sm:gap-2.5 sm:w-24 text-center"
               >
-                <span className="h-14 w-14 rounded-full bg-[#E6EBF7] group-hover:bg-[#E40000] text-slate-900 group-hover:text-white flex items-center justify-center transition-all shadow-2xs group-hover:scale-105">
+                <span className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-[#E6EBF7] group-hover:bg-[#E40000] text-slate-900 group-hover:text-white flex items-center justify-center transition-all shadow-2xs group-hover:scale-105">
                   <CategoryIcon category={cat.key} className="h-5 w-5" />
                 </span>
-                <span className="text-base font-medium text-slate-700 group-hover:text-[#E40000] leading-snug transition-colors">
+                <span className="text-xs font-medium text-slate-700 group-hover:text-[#E40000] leading-snug transition-colors">
                   {cat.label}
                 </span>
               </Link>
@@ -339,17 +372,17 @@ export default function HomePage() {
               <Zap className="h-5 w-5 fill-white" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-base font-bold text-slate-900">
+              <p className="text-sm font-bold text-slate-900">
                 Faster recharges. Built for you.
               </p>
-              <p className="text-base text-slate-500">
+              <p className="text-xs sm:text-sm text-slate-500">
                 Auto-detect Jio, Airtel, Vi &amp; BSNL from your phone number
               </p>
             </div>
           </div>
           <Link
             to="/recharge"
-            className="shrink-0 rounded-full border border-slate-900 px-5 py-2 text-base font-bold uppercase tracking-wider text-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
+            className="shrink-0 rounded-full border border-slate-900 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
           >
             RECHARGE NOW
           </Link>
@@ -370,7 +403,7 @@ export default function HomePage() {
                     setActiveTab(tab.key);
                     setBillerId("");
                   }}
-                  className={`pb-3 text-base font-semibold border-b-2 transition-colors whitespace-nowrap ${active
+                  className={`pb-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${active
                     ? "border-[#E40000] text-[#E40000]"
                     : "border-transparent text-slate-500 hover:text-slate-900"
                     }`}
@@ -386,17 +419,17 @@ export default function HomePage() {
               {/* Mobile / Consumer Number FIRST */}
               <div className="md:col-span-4">
                 <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="q-input" className="text-base font-semibold text-slate-600">
+                  <label htmlFor="q-input" className="text-xs font-medium text-slate-700">
                     {firstParam?.paramName || "Mobile / Consumer Number"}
                   </label>
                   {isMobileTab && detectingOp && (
-                    <span className="inline-flex items-center gap-1 text-base font-semibold text-[#E40000]">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E40000]">
                       <Loader2 className="h-3 w-3 animate-spin" />
                       Detecting...
                     </span>
                   )}
                   {isMobileTab && !detectingOp && detectedInfo && (
-                    <span className="inline-flex items-center gap-1 text-base font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {detectedInfo.operator} • {detectedInfo.circle}
                     </span>
@@ -414,16 +447,16 @@ export default function HomePage() {
                   placeholder={isMobileTab ? "Enter 10-digit mobile number" : `Enter ${firstParam?.paramName || "number"}`}
                   autoCorrect="off"
                   spellCheck={false}
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-base font-semibold text-slate-900 placeholder:text-slate-400 font-mono"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 placeholder:text-slate-400 font-mono"
                 />
               </div>
 
               {/* Auto-detected Operator */}
               <div className="md:col-span-3">
-                <label htmlFor="q-biller" className="block text-base font-semibold text-slate-600 mb-1.5">
+                <label htmlFor="q-biller" className="block text-xs font-medium text-slate-700 mb-1.5">
                   Operator {detectedInfo ? "(Auto-detected)" : ""}
                 </label>
-                <div className="flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 bg-white">
+                <div className="flex items-center gap-2 rounded-lg border border-slate-300 px-2.5 py-1 bg-white">
                   {selectedBiller && (
                     <OperatorLogo
                       billerId={selectedBiller.billerId}
@@ -439,7 +472,7 @@ export default function HomePage() {
                         setBillerId(e.target.value);
                         setDetectedInfo(null);
                       }}
-                      className="w-full appearance-none bg-transparent pr-5 py-1 text-base font-semibold text-slate-900 cursor-pointer focus:outline-none truncate"
+                      className="w-full appearance-none bg-transparent pr-5 py-1 text-sm font-semibold text-slate-900 cursor-pointer focus:outline-none truncate"
                     >
                       {tabBillers.map((b) => (
                         <option key={b.billerId} value={b.billerId}>
@@ -454,10 +487,10 @@ export default function HomePage() {
 
               {/* Amount */}
               <div className="md:col-span-2">
-                <span className="block text-base font-semibold text-slate-600 mb-1.5">
+                <span className="block text-xs font-medium text-slate-700 mb-1.5">
                   {selectedBiller?.billerFetchRequiremet === "MANDATORY" ? "Bill" : "Starts From"}
                 </span>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base font-bold text-slate-900 tabular-nums">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 tabular-nums">
                   {selectedBiller?.billerFetchRequiremet === "MANDATORY" ? "Auto Fetch" : `₹${quickAmount}`}
                 </div>
               </div>
@@ -466,7 +499,7 @@ export default function HomePage() {
               <div className="md:col-span-3">
                 <button
                   type="submit"
-                  className="w-full rounded-lg bg-black hover:bg-[#E40000] px-5 py-3 text-base font-bold uppercase tracking-wider text-white transition-colors"
+                  className="w-full rounded-lg bg-black hover:bg-[#E40000] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors"
                 >
                   {selectedBiller?.billerFetchRequiremet === "MANDATORY"
                     ? "Fetch & Pay Bill"
@@ -478,7 +511,7 @@ export default function HomePage() {
             </div>
 
             {tabPlans.length > 0 && (
-              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-base">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
                 <span className="font-semibold text-slate-500 uppercase tracking-wide">
                   {selectedBiller?.billerAliasName} Plans:
                 </span>
@@ -495,7 +528,7 @@ export default function HomePage() {
                       });
                       navigate(`/recharge?${qs.toString()}`);
                     }}
-                    className="rounded-full border border-slate-200 hover:border-[#E40000] hover:bg-[#FEF2F2] px-3 py-1.5 transition-colors"
+                    className="rounded-full border border-slate-200 hover:border-[#E40000] hover:bg-[#FEF2F2] px-3 py-1 transition-colors"
                   >
                     <span className="font-bold text-slate-900">₹{pl.amountInRupees}</span>{" "}
                     <span className="text-slate-500">• {pl.categorySubType}</span>
@@ -514,11 +547,11 @@ export default function HomePage() {
             </span>
             <h2
               id="what-we-provide-heading"
-              className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight"
+              className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
             >
               Everything You Need for Recharges &amp; Bill Payments
             </h2>
-            <p className="text-sm sm:text-base text-slate-600">
+            <p className="text-xs sm:text-sm text-slate-500">
               Powered by Bharat Bill Payment System (BBPS) with verified national &amp; regional providers across India.
             </p>
           </div>
@@ -546,16 +579,16 @@ export default function HomePage() {
                 </div>
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-2.5">
-                    <h3 className="text-lg font-bold text-slate-900 leading-snug">
+                  <div className="space-y-2">
+                    <h3 className="text-base font-bold text-slate-900 leading-snug">
                       {card.title}
                     </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       {card.description}
                     </p>
                     <ul className="pt-1 space-y-1.5">
                       {card.highlights.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-sm text-slate-700">
+                        <li key={item} className="flex items-start gap-2 text-xs sm:text-sm text-slate-700">
                           <CheckCircle2 className="h-4 w-4 text-[#E40000] shrink-0 mt-0.5" aria-hidden="true" />
                           <span>{item}</span>
                         </li>
@@ -565,7 +598,7 @@ export default function HomePage() {
 
                   <Link
                     to={card.to}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#E40000] hover:text-black transition-colors pt-2 border-t border-slate-100"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E40000] hover:text-black transition-colors pt-2.5 border-t border-slate-100"
                   >
                     {card.cta}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -598,10 +631,10 @@ export default function HomePage() {
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         Bharat Connect Verified Network • {billers.length} Active Billers
                       </div>
-                      <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                      <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                         Our Service Providers
                       </h3>
-                      <p className="text-sm sm:text-base text-slate-500 max-w-2xl">
+                      <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
                         Direct integration with India&apos;s top telecom, DTH, power, gas, transit, and financial billers — click any provider to pay instantly.
                       </p>
                     </div>
@@ -626,7 +659,7 @@ export default function HomePage() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setProviderFilter(g.id)}
-                          className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all ${active
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${active
                             ? "bg-[#E40000] text-white shadow-xs"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
                             }`}
@@ -685,7 +718,7 @@ export default function HomePage() {
 
                           {/* Middle: Provider Info */}
                           <div className="space-y-1">
-                            <h4 className="text-base font-bold text-slate-900 group-hover:text-[#E40000] transition-colors truncate">
+                            <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#E40000] transition-colors truncate">
                               {b.billerAliasName || b.billerName}
                             </h4>
                             <p className="text-xs font-medium text-slate-500">

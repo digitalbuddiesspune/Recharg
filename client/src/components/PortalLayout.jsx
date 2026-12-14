@@ -12,9 +12,13 @@ import {
   ChevronRight,
   Zap,
   MessageCircle,
+  Smartphone,
+  Tv,
+  CreditCard,
+  Car,
+  PlayCircle,
 } from "lucide-react";
-import { SERVICE_CATEGORIES, formatINR } from "../lib/api";
-import CategoryIcon from "./CategoryIcon";
+import { formatINR } from "../lib/api";
 
 const NAV_DROPDOWNS = [
   {
@@ -61,12 +65,101 @@ const NAV_DROPDOWNS = [
       { label: "ZEE5 Subscriptions", to: "/recharge?category=Subscription" },
     ],
   },
+];
+
+const SIDEBAR_GROUPS = [
   {
-    label: "Help",
-    items: [
-      { label: "Raise BBPS Complaint", to: "/support" },
-      { label: "Track Payment Status", to: "/payments" },
-      { label: "Refunds & Passbook", to: "/wallet" },
+    section: "Account & Support",
+    groups: [
+      {
+        id: "payments",
+        label: "My Payments",
+        icon: ReceiptText,
+        items: [
+          { label: "Payment History", to: "/payments" },
+          { label: "Track Payment Status", to: "/payments" },
+        ],
+      },
+      {
+        id: "passbook",
+        label: "Passbook & Wallet",
+        icon: Wallet,
+        items: [
+          { label: "Balance & Statement", to: "/wallet" },
+          { label: "Refund Alerts", to: "/wallet" },
+        ],
+      },
+      {
+        id: "help",
+        label: "Help & Support",
+        icon: LifeBuoy,
+        items: [
+          { label: "Raise BBPS Complaint", to: "/support" },
+          { label: "Track Complaint Ticket", to: "/support" },
+        ],
+      },
+    ],
+  },
+  {
+    section: "Recharges & Bills",
+    groups: [
+      {
+        id: "prepaid",
+        label: "Mobile Prepaid",
+        icon: Smartphone,
+        items: [
+          { label: "Quick Mobile Recharge", to: "/recharge?category=Mobile%20Prepaid" },
+          { label: "Airtel Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=BILAVAIRTEL001" },
+          { label: "Jio Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=JIO000000NAT01" },
+          { label: "Vi Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=VI0000000NAT01" },
+          { label: "BSNL Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=BSNL00000NAT01" },
+        ],
+      },
+      {
+        id: "dth",
+        label: "DTH Recharge",
+        icon: Tv,
+        items: [
+          { label: "Dish TV", to: "/recharge?category=DTH&billerId=DISH00000NAT01" },
+          { label: "Tata Play", to: "/recharge?category=DTH&billerId=TATAPLAY0NAT01" },
+        ],
+      },
+      {
+        id: "electricity",
+        label: "Electricity & Meter",
+        icon: Zap,
+        items: [
+          { label: "MSEDCL Electricity Bill", to: "/recharge?category=Electricity" },
+          { label: "Smart Prepaid Meter", to: "/recharge?category=Prepaid%20Meter" },
+        ],
+      },
+      {
+        id: "bills",
+        label: "Bills, Gas & Cards",
+        icon: CreditCard,
+        items: [
+          { label: "HDFC Credit Card Bill", to: "/recharge?category=Credit%20Card" },
+          { label: "HP LPG Gas Cylinder", to: "/recharge?category=LPG%20Gas" },
+          { label: "NPS Pension Contribution", to: "/recharge?category=National%20Pension%20System" },
+        ],
+      },
+      {
+        id: "transit",
+        label: "FASTag & Metro",
+        icon: Car,
+        items: [
+          { label: "ICICI FASTag Recharge", to: "/recharge?category=Fastag" },
+          { label: "Delhi Metro NCMC Card", to: "/recharge?category=NCMC%20Recharge" },
+        ],
+      },
+      {
+        id: "ott",
+        label: "OTT & Subscriptions",
+        icon: PlayCircle,
+        items: [
+          { label: "ZEE5 Plans", to: "/recharge?category=Subscription" },
+        ],
+      },
     ],
   },
 ];
@@ -74,7 +167,12 @@ const NAV_DROPDOWNS = [
 export default function PortalLayout({ meta }) {
   const [openDropdown, setOpenDropdown] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openSidebarGroups, setOpenSidebarGroups] = useState({});
   const headerRef = useRef(null);
+
+  function toggleSidebarGroup(id) {
+    setOpenSidebarGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  }
 
   useEffect(() => {
     function handleOutside(e) {
@@ -90,24 +188,29 @@ export default function PortalLayout({ meta }) {
     <div className="min-h-screen flex flex-col bg-[#F4F6FB] text-slate-900">
       {/* MAIN NAVIGATION HEADER */}
       <header ref={headerRef} className="no-print sticky top-0 z-30 bg-white border-b border-slate-200/80">
-        <div className="w-full px-4 sm:px-6 lg:px-24 h-20 flex items-center justify-between gap-4">
+        <div className="relative w-full px-4 sm:px-6 lg:px-24 h-14 sm:h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            {/* Sidebar Trigger Button */}
+            {/* Sidebar Trigger Button (shows "Menu" label on mobile like Airtel) */}
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="p-2 -ml-2 rounded-lg text-slate-700 hover:bg-slate-100 hover:text-[#E40000] transition-colors"
+              className="inline-flex items-center gap-1.5 py-1.5 px-1.5 -ml-1.5 rounded-lg text-[#E40000] hover:bg-slate-100 transition-colors"
               aria-label="Open navigation sidebar"
             >
               <Menu className="h-5 w-5" />
+              <span className="xl:hidden text-sm font-medium text-slate-700">Menu</span>
             </button>
 
-            {/* Brand Logo */}
-            <Link to="/" className="flex items-center gap-2 shrink-0">
+            {/* Brand Logo (centered icon on mobile, full logo on desktop) */}
+            <Link
+              to="/"
+              className="absolute left-1/2 -translate-x-1/2 xl:static xl:translate-x-0 flex items-center gap-2 shrink-0"
+              aria-label="Recharg Home"
+            >
               <span className="h-8 w-8 rounded-full bg-[#E40000] text-white flex items-center justify-center shadow-2xs">
                 <Zap className="h-4 w-4 fill-white" aria-hidden="true" />
               </span>
-              <span className="text-xl font-extrabold tracking-tight text-[#E40000]">
+              <span className="hidden xl:inline text-xl font-extrabold tracking-tight text-[#E40000]">
                 recharg
               </span>
             </Link>
@@ -128,7 +231,7 @@ export default function PortalLayout({ meta }) {
                     type="button"
                     onClick={() => setOpenDropdown(isOpen ? null : group.label)}
                     aria-expanded={isOpen}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-base font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
                       isOpen ? "text-[#E40000] bg-[#FEF2F2]" : "text-slate-700 hover:text-[#E40000]"
                     }`}
                   >
@@ -159,35 +262,13 @@ export default function PortalLayout({ meta }) {
                 </div>
               );
             })}
-
-            <NavLink
-              to="/payments"
-              className={({ isActive }) =>
-                `rounded-lg px-2.5 py-2 text-base font-medium transition-colors ${
-                  isActive ? "text-[#E40000] font-semibold" : "text-slate-700 hover:text-[#E40000]"
-                }`
-              }
-            >
-              My Payments
-            </NavLink>
-
-            <NavLink
-              to="/wallet"
-              className={({ isActive }) =>
-                `rounded-lg px-2.5 py-2 text-base font-medium transition-colors ${
-                  isActive ? "text-[#E40000] font-semibold" : "text-slate-700 hover:text-[#E40000]"
-                }`
-              }
-            >
-              Passbook
-            </NavLink>
           </nav>
 
           {/* Right Account Button (opens Sidebar) + Wallet Balance */}
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/wallet"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-[#FEF2F2] px-3 py-1.5 text-base font-semibold text-slate-800 hover:text-[#E40000] transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-slate-100 hover:bg-[#FEF2F2] px-3 py-1.5 text-sm font-semibold text-slate-800 hover:text-[#E40000] transition-colors"
             >
               <Wallet className="h-3.5 w-3.5 text-[#E40000]" aria-hidden="true" />
               <span className="tabular-nums">{formatINR(meta?.stats?.currentBalance ?? 0)}</span>
@@ -196,10 +277,10 @@ export default function PortalLayout({ meta }) {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex items-center gap-1.5 text-base font-semibold text-slate-800 hover:text-[#E40000] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-800 hover:text-[#E40000] transition-colors"
             >
-              <UserCircle2 className="h-6 w-6 text-[#E40000]" aria-hidden="true" />
               <span>Account</span>
+              <UserCircle2 className="h-6 w-6 text-[#E40000]" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -241,84 +322,96 @@ export default function PortalLayout({ meta }) {
             </div>
 
             {/* Balance Card inside Sidebar */}
-            <div className="mx-4 mt-4 rounded-xl bg-gradient-to-r from-[#C80000] to-[#E40000] text-white p-4 flex items-center justify-between">
+            <div className="mx-4 mt-4 rounded-xl bg-gradient-to-r from-[#C80000] to-[#E40000] text-white p-3.5 flex items-center justify-between">
               <div>
-                <p className="text-base text-red-100">Available Balance</p>
-                <p className="text-xl font-bold tabular-nums mt-0.5">
+                <p className="text-xs text-red-100">Available Balance</p>
+                <p className="text-lg font-bold tabular-nums mt-0.5">
                   {formatINR(meta?.stats?.currentBalance ?? 0)}
                 </p>
               </div>
               <Link
                 to="/wallet"
                 onClick={() => setSidebarOpen(false)}
-                className="rounded-full bg-white text-[#E40000] px-3 py-1.5 text-base font-bold hover:bg-red-50 transition-colors"
+                className="rounded-full bg-white text-[#E40000] px-3 py-1 text-xs font-bold hover:bg-red-50 transition-colors"
               >
                 Passbook
               </Link>
             </div>
 
-            {/* Sidebar Scrollable Sections */}
-            <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-              {/* Primary Navigation */}
-              <div>
-                <p className="px-2 pb-1.5 text-base font-bold uppercase tracking-wider text-slate-400">
-                  Navigation
-                </p>
-                <div className="space-y-0.5">
-                  {[
-                    { to: "/", label: "Home", icon: Home, end: true },
-                    { to: "/recharge", label: "Recharge & Bill Pay", icon: Zap },
-                    { to: "/payments", label: "My Payments & Tracking", icon: ReceiptText },
-                    { to: "/wallet", label: "Wallet & Passbook", icon: Wallet },
-                    { to: "/support", label: "Help & Complaints", icon: LifeBuoy },
-                  ].map(({ to, label, icon: Icon, end }) => (
-                    <NavLink
-                      key={to}
-                      to={to}
-                      end={end}
-                      onClick={() => setSidebarOpen(false)}
-                      className={({ isActive }) =>
-                        `flex items-center justify-between rounded-xl px-3 py-2.5 text-base font-medium transition-colors ${
-                          isActive
-                            ? "bg-[#FEF2F2] text-[#E40000] font-semibold"
-                            : "text-slate-700 hover:bg-slate-100"
-                        }`
-                      }
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon className="h-4 w-4 shrink-0" />
-                        {label}
-                      </span>
-                      <ChevronRight className="h-4 w-4 text-slate-400" />
-                    </NavLink>
-                  ))}
-                </div>
-              </div>
+            {/* Sidebar Scrollable Menu with Expandable Items & Sub-Items */}
+            <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-4">
+              <NavLink
+                to="/"
+                end
+                onClick={() => setSidebarOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? "bg-[#FEF2F2] text-[#E40000]"
+                      : "text-slate-800 hover:bg-slate-100"
+                  }`
+                }
+              >
+                <span className="flex items-center gap-2.5">
+                  <Home className="h-4 w-4 shrink-0" />
+                  Home
+                </span>
+                <ChevronRight className="h-4 w-4 text-slate-400" />
+              </NavLink>
 
-              {/* All BBPS Services */}
-              <div>
-                <p className="px-2 pb-1.5 text-base font-bold uppercase tracking-wider text-slate-400">
-                  Recharges &amp; Bill Payments
-                </p>
-                <div className="space-y-0.5">
-                  {SERVICE_CATEGORIES.map((cat) => (
-                    <Link
-                      key={cat.key}
-                      to={`/recharge?category=${encodeURIComponent(cat.key)}`}
-                      onClick={() => setSidebarOpen(false)}
-                      className="flex items-center justify-between rounded-xl px-3 py-2 text-base text-slate-700 hover:bg-[#FEF2F2] hover:text-[#E40000] transition-colors"
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <span className="h-7 w-7 rounded-full bg-[#EEF1FA] text-slate-800 flex items-center justify-center shrink-0">
-                          <CategoryIcon category={cat.key} className="h-3.5 w-3.5" />
-                        </span>
-                        <span className="font-medium">{cat.label}</span>
-                      </span>
-                      <span className="text-base text-slate-400">{cat.badge}</span>
-                    </Link>
-                  ))}
+              {SIDEBAR_GROUPS.map((block) => (
+                <div key={block.section} className="space-y-1">
+                  <p className="px-2.5 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+                    {block.section}
+                  </p>
+                  <div className="space-y-1">
+                    {block.groups.map((grp) => {
+                      const Icon = grp.icon;
+                      const isExpanded = Boolean(openSidebarGroups[grp.id]);
+                      return (
+                        <div key={grp.id} className="rounded-xl overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => toggleSidebarGroup(grp.id)}
+                            aria-expanded={isExpanded}
+                            className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                              isExpanded
+                                ? "bg-[#FEF2F2] text-[#E40000]"
+                                : "text-slate-800 hover:bg-slate-100"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span>{grp.label}</span>
+                            </span>
+                            <ChevronDown
+                              className={`h-4 w-4 transition-transform ${
+                                isExpanded ? "rotate-180 text-[#E40000]" : "text-slate-400"
+                              }`}
+                            />
+                          </button>
+
+                          {isExpanded && (
+                            <ul className="mt-1 ml-5 pl-3 border-l-2 border-slate-200 space-y-0.5 py-0.5">
+                              {grp.items.map((sub) => (
+                                <li key={sub.label}>
+                                  <Link
+                                    to={sub.to}
+                                    onClick={() => setSidebarOpen(false)}
+                                    className="block rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-[#FEF2F2] hover:text-[#E40000] transition-colors"
+                                  >
+                                    {sub.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
           </aside>
         </div>
