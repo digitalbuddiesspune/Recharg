@@ -367,7 +367,7 @@ class AccountScreen extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 18),
-                    const _GroupTitle('Support & Live API'),
+                    const _GroupTitle('Support'),
                     _MenuCard(
                       rows: [
                         _MenuRowData(
@@ -380,19 +380,6 @@ class AccountScreen extends StatelessWidget {
                               builder: (_) => SupportScreen(store: store),
                             ),
                           ),
-                        ),
-                        _MenuRowData(
-                          icon: Icons.cloud_done_rounded,
-                          title: 'Connected Backend',
-                          subtitle: store.api.baseUrl,
-                          onTap: () {
-                            store.refreshAll();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Synced with api.recharg.co'),
-                              ),
-                            );
-                          },
                         ),
                       ],
                     ),
