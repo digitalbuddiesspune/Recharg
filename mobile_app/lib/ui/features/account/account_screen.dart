@@ -306,13 +306,13 @@ class AccountScreen extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 18),
-                    const _GroupTitle('Company, Support & Live API'),
+                    const _GroupTitle('Legal & Policies'),
                     _MenuCard(
                       rows: [
                         _MenuRowData(
                           icon: Icons.apartment_rounded,
                           title: 'About Dramivo Private Limited',
-                          subtitle: 'CIN, GSTIN, PAN, TAN, Udyam, Directors & MOA',
+                          subtitle: 'CIN, GSTIN, PAN, TAN, Udyam & Directors',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const CompanyInfoScreen(),
@@ -320,15 +320,56 @@ class AccountScreen extends StatelessWidget {
                           ),
                         ),
                         _MenuRowData(
-                          icon: Icons.gavel_rounded,
-                          title: 'Privacy, Terms & Refund Policies',
-                          subtitle: 'DPDP Privacy, Terms of Use, Refunds & Grievance',
+                          icon: Icons.privacy_tip_rounded,
+                          title: 'Privacy Policy',
+                          subtitle: 'DPDP Act 2023 & data protection',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => const LegalDocsScreen(),
+                              builder: (_) =>
+                                  const LegalDocsScreen(initialIndex: 0),
                             ),
                           ),
                         ),
+                        _MenuRowData(
+                          icon: Icons.description_rounded,
+                          title: 'Terms & Conditions',
+                          subtitle: 'Platform terms, BBPS rules & jurisdiction',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const LegalDocsScreen(initialIndex: 1),
+                            ),
+                          ),
+                        ),
+                        _MenuRowData(
+                          icon: Icons.currency_rupee_rounded,
+                          title: 'Refund & Cancellation Policy',
+                          subtitle: 'Auto-reversals, failed orders & RBI TAT',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const LegalDocsScreen(initialIndex: 2),
+                            ),
+                          ),
+                        ),
+                        _MenuRowData(
+                          icon: Icons.gavel_rounded,
+                          title: 'Grievance Redressal Policy',
+                          subtitle: 'NPCI CMS cooling period & escalation',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const LegalDocsScreen(initialIndex: 3),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 18),
+                    const _GroupTitle('Support & Live API'),
+                    _MenuCard(
+                      rows: [
                         _MenuRowData(
                           icon: Icons.support_agent_rounded,
                           title: 'NPCI BBPS Help & Complaints',

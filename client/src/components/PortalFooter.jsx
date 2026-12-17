@@ -118,10 +118,10 @@ export default function PortalFooter() {
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-[#E40000] shrink-0" />
                 <a
-                  href="mailto:livexapvtltd@gmail.com"
+                  href="mailto:operations@recharg.co"
                   className="hover:text-white transition-colors break-all"
                 >
-                  livexapvtltd@gmail.com
+                  operations@recharg.co
                 </a>
               </p>
               <p className="flex items-center gap-2 font-mono">

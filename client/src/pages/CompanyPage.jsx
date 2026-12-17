@@ -26,7 +26,6 @@ const DIRECTORS = [
     initials: "PG",
     name: "Prashant Dineshbhai Gilatar",
     role: "Director & Co-Founder",
-    shares: "5,000 Equity Shares (50%)",
     location: "Surat, Gujarat – 395005",
     phone: "+91 93282 20017",
     panMasked: "BWDPG****A",
@@ -36,7 +35,6 @@ const DIRECTORS = [
     initials: "PJ",
     name: "Pinkeshkumar Jayeshbhai Jadawala",
     role: "Director & Co-Founder",
-    shares: "5,000 Equity Shares (50%)",
     location: "Surat, Gujarat – 395005",
     phone: "+91 81601 81207",
     panMasked: "AUMPJ****Q",
@@ -125,12 +123,12 @@ export default function CompanyPage() {
 
           <div className="grid grid-cols-3 gap-4 rounded-2xl bg-white/8 border border-white/10 px-5 py-4 shrink-0">
             <div>
-              <p className="text-xs text-white/60">Authorized Capital</p>
-              <p className="text-sm sm:text-base font-bold tabular-nums mt-0.5">₹1,00,000</p>
+              <p className="text-xs text-white/60">Incorporated</p>
+              <p className="text-sm sm:text-base font-bold tabular-nums mt-0.5">16 Mar 2026</p>
             </div>
             <div>
-              <p className="text-xs text-white/60">Equity Shares</p>
-              <p className="text-sm sm:text-base font-bold tabular-nums mt-0.5">10,000 × ₹10</p>
+              <p className="text-xs text-white/60">Jurisdiction</p>
+              <p className="text-sm sm:text-base font-bold mt-0.5">ROC Mumbai</p>
             </div>
             <div>
               <p className="text-xs text-white/60">Team Size</p>
@@ -213,7 +211,7 @@ export default function CompanyPage() {
                 <dt className="text-slate-500 flex items-center gap-1.5">
                   <Mail className="h-3.5 w-3.5 text-[#E40000]" /> Official Email
                 </dt>
-                <dd className="font-bold text-[#111318] mt-0.5 break-all">livexapvtltd@gmail.com</dd>
+                <dd className="font-bold text-[#111318] mt-0.5 break-all">operations@recharg.co</dd>
               </div>
               <div className="rounded-xl border border-slate-200/80 px-3.5 py-2.5">
                 <dt className="text-slate-500 flex items-center gap-1.5">
@@ -233,13 +231,13 @@ export default function CompanyPage() {
           </div>
         </section>
 
-        {/* Board of Directors & Shareholding */}
+        {/* Board of Directors */}
         <section className="lg:col-span-6 surface-card rounded-[20px] p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <span className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E40000] to-[#111318]" />
             <h2 className="text-base sm:text-lg font-bold text-[#111318] tracking-tight flex items-center gap-2">
               <Users className="h-4 w-4 text-[#E40000]" />
-              Board of Directors &amp; Shareholding
+              Board of Directors
             </h2>
           </div>
 
@@ -256,7 +254,7 @@ export default function CompanyPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-[#111318] truncate">{d.name}</p>
                     <p className="text-xs font-semibold text-[#E40000]">
-                      {d.role} · {d.shares}
+                      {d.role}
                     </p>
                   </div>
                 </div>

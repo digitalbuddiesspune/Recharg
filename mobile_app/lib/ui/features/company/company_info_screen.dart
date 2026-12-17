@@ -14,7 +14,6 @@ class _DirectorEntry {
     required this.initials,
     required this.name,
     required this.role,
-    required this.shares,
     required this.location,
     required this.phone,
     required this.panMasked,
@@ -24,7 +23,6 @@ class _DirectorEntry {
   final String initials;
   final String name;
   final String role;
-  final String shares;
   final String location;
   final String phone;
   final String panMasked;
@@ -44,7 +42,6 @@ const _directors = [
     initials: 'PG',
     name: 'Prashant Dineshbhai Gilatar',
     role: 'Director & Co-Founder',
-    shares: '5,000 Equity Shares (50%)',
     location: 'Surat, Gujarat – 395005',
     phone: '+91 93282 20017',
     panMasked: 'BWDPG****A',
@@ -54,7 +51,6 @@ const _directors = [
     initials: 'PJ',
     name: 'Pinkeshkumar Jayeshbhai Jadawala',
     role: 'Director & Co-Founder',
-    shares: '5,000 Equity Shares (50%)',
     location: 'Surat, Gujarat – 395005',
     phone: '+91 81601 81207',
     panMasked: 'AUMPJ****Q',
@@ -205,10 +201,10 @@ class CompanyInfoScreen extends StatelessWidget {
                 const Row(
                   children: [
                     Expanded(
-                      child: _HeroStat('Authorized Capital', '₹1,00,000'),
+                      child: _HeroStat('Incorporated', '16 Mar 2026'),
                     ),
                     Expanded(
-                      child: _HeroStat('Equity Shares', '10,000 × ₹10'),
+                      child: _HeroStat('Jurisdiction', 'ROC Mumbai'),
                     ),
                     Expanded(
                       child: _HeroStat('Team Size', '5 Members'),
@@ -307,7 +303,7 @@ class CompanyInfoScreen extends StatelessWidget {
                       'JQ3R+7X5, Kalewadi, Rahatani Road, Near Vimal Garden, Pimpri-Chinchwad, Pune – 411017, Maharashtra, India',
                 ),
                 const Divider(height: 22),
-                const _KeyValRow('Primary Email', 'livexapvtltd@gmail.com'),
+                const _KeyValRow('Primary Email', 'operations@recharg.co'),
                 const _KeyValRow('Office Phone (TAN)', '+91 70966 11156'),
                 const _KeyValRow('Enterprise Mobile', '+91 93282 20017'),
                 const _KeyValRow('Business Commencement', '01 May 2026'),
@@ -317,9 +313,9 @@ class CompanyInfoScreen extends StatelessWidget {
             ),
           ),
 
-          // 3. Board of Directors & Shareholding
+          // 3. Board of Directors
           const SizedBox(height: 18),
-          const _SectionHeader('Board of Directors & Shareholding'),
+          const _SectionHeader('Board of Directors'),
           ..._directors.map(
             (d) => Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -361,7 +357,7 @@ class CompanyInfoScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${d.role} · ${d.shares}',
+                                d.role,
                                 style: const TextStyle(
                                   fontSize: 11.5,
                                   color: RechargColors.crimson,

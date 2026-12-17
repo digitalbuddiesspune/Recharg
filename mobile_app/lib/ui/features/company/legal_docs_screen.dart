@@ -45,7 +45,7 @@ const _docs = [
       _LegalSection('4. Sharing, Security & Rights', [
         'We never sell your data. Information is shared strictly with NPCI Bharat Connect / BBPOU partners, your chosen biller, operator lookup services, or authorities as mandated by law.',
         'Protected with HTTPS/TLS transport encryption and AES-128-CBC BBPS payload encryption.',
-        'For access, correction, or deletion inquiries email livexapvtltd@gmail.com.',
+        'For access, correction, or deletion inquiries email operations@recharg.co.',
       ]),
     ],
   ),
@@ -108,7 +108,7 @@ const _docs = [
         'After 24 hrs: Electricity, LPG Gas, Credit Card, Prepaid Meter, and other utility bills.',
       ]),
       _LegalSection('2. Level 1 — Customer Support', [
-        'Raise a ticket in Help & Support using your Transaction ID, or email livexapvtltd@gmail.com / call +91 70966 11156 (Mon–Sat, 10:00 AM – 6:30 PM IST). Acknowledged within 24–48 hours.',
+        'Raise a ticket in Help & Support using your Transaction ID, or email operations@recharg.co / call +91 70966 11156 (Mon–Sat, 10:00 AM – 6:30 PM IST). Acknowledged within 24–48 hours.',
       ]),
       _LegalSection('3. Level 2 — Grievance Officer', [
         'Escalate unresolved tickets after 7 business days to the Designated Grievance Officer (Directors: Prashant Dineshbhai Gilatar / Pinkeshkumar Jayeshbhai Jadawala), Dramivo Private Limited, Andheri West, Mumbai – 400053. Resolution target: 7–15 business days.',
@@ -146,9 +146,9 @@ class _LegalDocsScreenState extends State<LegalDocsScreen> {
       backgroundColor: RechargColors.bg,
       appBar: AppBar(
         backgroundColor: RechargColors.surface,
-        title: const Text(
-          'Legal & Policies',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        title: Text(
+          doc.title,
+          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
       ),
       body: ListView(
