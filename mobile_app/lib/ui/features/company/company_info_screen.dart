@@ -14,19 +14,11 @@ class _DirectorEntry {
     required this.initials,
     required this.name,
     required this.role,
-    required this.location,
-    required this.phone,
-    required this.panMasked,
-    required this.aadhaarMasked,
   });
 
   final String initials;
   final String name;
   final String role;
-  final String location;
-  final String phone;
-  final String panMasked;
-  final String aadhaarMasked;
 }
 
 const _statutoryIds = [
@@ -42,19 +34,11 @@ const _directors = [
     initials: 'PG',
     name: 'Prashant Dineshbhai Gilatar',
     role: 'Director & Co-Founder',
-    location: 'Surat, Gujarat – 395005',
-    phone: '+91 72591 33404',
-    panMasked: 'BWDPG****A',
-    aadhaarMasked: 'XXXX XXXX 4355',
   ),
   _DirectorEntry(
     initials: 'PJ',
     name: 'Pinkeshkumar Jayeshbhai Jadawala',
     role: 'Director & Co-Founder',
-    location: 'Surat, Gujarat – 395005',
-    phone: '+91 72591 33404',
-    panMasked: 'AUMPJ****Q',
-    aadhaarMasked: 'XXXX XXXX 1684',
   ),
 ];
 
@@ -65,12 +49,6 @@ const _moaObjects = [
   'IT infrastructure, cloud computing services & data storage solutions',
   'Media services: content creation, digital marketing, social media, video production & graphic design',
   'IT support and maintenance for individuals, firms, companies & institutions',
-];
-
-const _nicCodes = [
-  ('46205', 'Wholesale of flowers and plants (NIC 46 / 4620 · Trading)'),
-  ('46209', 'Wholesale of other agricultural raw materials n.e.c. (NIC 46 / 4620 · Trading)'),
-  ('46301', 'Wholesale of fruits & vegetables (NIC 46 / 4630 · Trading)'),
 ];
 
 const _aoaHighlights = [
@@ -320,59 +298,49 @@ class CompanyInfoScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: _CardShell(
                 padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RechargGradients.inkPill,
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            d.initials,
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RechargGradients.inkPill,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        d.initials,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            d.name,
                             style: const TextStyle(
-                              color: Colors.white,
                               fontSize: 14,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w800,
+                              color: RechargColors.text,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                d.name,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: RechargColors.text,
-                                ),
-                              ),
-                              Text(
-                                d.role,
-                                style: const TextStyle(
-                                  fontSize: 11.5,
-                                  color: RechargColors.crimson,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                          Text(
+                            d.role,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: RechargColors.crimson,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 10),
-                    _KeyValRow('Resident Location', d.location),
-                    _KeyValRow('Contact', d.phone),
-                    _KeyValRow('PAN (Masked)', d.panMasked, mono: true),
-                    _KeyValRow('Aadhaar (Masked)', d.aadhaarMasked, mono: true),
                   ],
                 ),
               ),
@@ -488,54 +456,6 @@ class CompanyInfoScreen extends StatelessWidget {
                 const _KeyValRow('MSME Category', 'Micro Enterprise (FY 2026–27)'),
                 const _KeyValRow('Major Activity (Udyam)', 'Trading (PSL)'),
                 const _KeyValRow('IEC Status', 'Inactive'),
-                const Divider(height: 20),
-                const Text(
-                  'Registered NIC Codes',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: RechargColors.text,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ..._nicCodes.map(
-                  (n) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: RechargColors.surface2,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            n.$1,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            n.$2,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: RechargColors.textDim,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
           ),

@@ -26,19 +26,11 @@ const DIRECTORS = [
     initials: "PG",
     name: "Prashant Dineshbhai Gilatar",
     role: "Director & Co-Founder",
-    location: "Surat, Gujarat – 395005",
-    phone: "+91 72591 33404",
-    panMasked: "BWDPG****A",
-    aadhaarMasked: "XXXX XXXX 4355",
   },
   {
     initials: "PJ",
     name: "Pinkeshkumar Jayeshbhai Jadawala",
     role: "Director & Co-Founder",
-    location: "Surat, Gujarat – 395005",
-    phone: "+91 72591 33404",
-    panMasked: "AUMPJ****Q",
-    aadhaarMasked: "XXXX XXXX 1684",
   },
 ];
 
@@ -49,12 +41,6 @@ const MOA_OBJECTS = [
   "IT infrastructure, cloud computing services & data storage solutions",
   "Media services: content creation, digital marketing, social media, video production & graphic design",
   "IT support & maintenance services for individuals, firms, companies & institutions",
-];
-
-const NIC_CODES = [
-  { code: "46205", desc: "Wholesale of flowers and plants (NIC 46 / 4620 · Trading)" },
-  { code: "46209", desc: "Wholesale of other agricultural raw materials n.e.c. (NIC 46 / 4620 · Trading)" },
-  { code: "46301", desc: "Wholesale of fruits & vegetables (NIC 46 / 4630 · Trading)" },
 ];
 
 const AOA_HIGHLIGHTS = [
@@ -245,7 +231,7 @@ export default function CompanyPage() {
             {DIRECTORS.map((d) => (
               <div
                 key={d.name}
-                className="rounded-2xl border border-slate-200/80 bg-[#FAFBFD] p-4 space-y-3"
+                className="rounded-2xl border border-slate-200/80 bg-[#FAFBFD] p-4"
               >
                 <div className="flex items-center gap-3">
                   <span className="h-11 w-11 rounded-full ink-tile text-white text-sm font-black flex items-center justify-center shrink-0">
@@ -258,24 +244,6 @@ export default function CompanyPage() {
                     </p>
                   </div>
                 </div>
-                <dl className="grid grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-200/70">
-                  <div>
-                    <dt className="text-slate-500">Resident Of</dt>
-                    <dd className="font-semibold text-[#111318]">{d.location}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-slate-500">Contact</dt>
-                    <dd className="font-mono font-semibold text-[#111318]">{d.phone}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-slate-500">Director PAN (Masked)</dt>
-                    <dd className="font-mono font-semibold text-[#111318]">{d.panMasked}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-slate-500">Aadhaar (Masked)</dt>
-                    <dd className="font-mono font-semibold text-[#111318]">{d.aadhaarMasked}</dd>
-                  </div>
-                </dl>
               </div>
             ))}
           </div>
@@ -346,18 +314,6 @@ export default function CompanyPage() {
               <dd className="font-bold text-[#111318]">Trading (PSL) · IEC Inactive</dd>
             </div>
           </dl>
-
-          <div className="pt-2 space-y-2">
-            <p className="text-xs font-bold text-[#111318]">Registered NIC Codes</p>
-            {NIC_CODES.map((n) => (
-              <div key={n.code} className="flex items-start gap-2 text-xs text-slate-600">
-                <span className="rounded bg-slate-100 px-2 py-0.5 font-mono font-bold text-[#111318] shrink-0">
-                  {n.code}
-                </span>
-                <span>{n.desc}</span>
-              </div>
-            ))}
-          </div>
         </section>
       </div>
 
