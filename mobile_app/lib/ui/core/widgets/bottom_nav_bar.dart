@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import 'bharat_connect_marks.dart';
 
 class RechargNavItem {
   const RechargNavItem({required this.icon, required this.label});
@@ -94,7 +95,7 @@ class RechargBottomNavBar extends StatelessWidget {
               ),
             ),
 
-            // Center glossy crimson-to-black socketed FAB
+            // Center socketed Pay FAB with original full-color Bharat Connect B mnemonic on crisp white
             Positioned(
               top: -8,
               child: GestureDetector(
@@ -105,52 +106,29 @@ class RechargBottomNavBar extends StatelessWidget {
                     Container(
                       width: 62,
                       height: 62,
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: RechargColors.surface,
                         boxShadow: [
                           BoxShadow(
-                            color: RechargColors.crimson.withValues(alpha: 0.34),
+                            color: RechargColors.crimson.withValues(alpha: 0.30),
                             blurRadius: 16,
                             offset: const Offset(0, 8),
                           ),
                         ],
                       ),
-                      child: ClipOval(
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            gradient: RechargGradients.crimsonPill,
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Positioned(
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                height: 32,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.white.withValues(alpha: 0.35),
-                                        Colors.white.withValues(alpha: 0.0),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const Icon(
-                                Icons.bolt_rounded,
-                                color: Colors.white,
-                                size: 28,
-                              ),
-                            ],
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          border: Border.all(
+                            color: RechargColors.crimson,
+                            width: 2.5,
                           ),
                         ),
+                        child: const BMnemonicMark(height: 32),
                       ),
                     ),
                     const SizedBox(height: 4),

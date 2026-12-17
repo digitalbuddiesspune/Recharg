@@ -4,6 +4,7 @@ import '../../../data/models/bbps_models.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/hero_card.dart';
 import '../../core/widgets/operator_badge.dart';
 import '../../core/widgets/service_section_card.dart';
@@ -11,11 +12,14 @@ import '../recharge/recharge_bills_hub_screen.dart';
 import '../recharge/recharge_flow_screen.dart';
 import '../support/support_screen.dart';
 
+enum _OfferLogoType { mnemonic, assured, connect }
+
 class _HomeOffer {
   const _HomeOffer({
     required this.title,
     required this.subtitle,
     required this.tag,
+    required this.logoType,
     required this.icon,
     required this.gradient,
     required this.code,
@@ -26,6 +30,7 @@ class _HomeOffer {
   final String title;
   final String subtitle;
   final String tag;
+  final _OfferLogoType logoType;
   final IconData icon;
   final LinearGradient gradient;
   final String code;
@@ -38,6 +43,7 @@ const _offers = [
     title: 'Zero Fee 5G Prepaid Packs',
     subtitle: 'Jio, Airtel, Vi & BSNL',
     tag: 'INSTANT',
+    logoType: _OfferLogoType.mnemonic,
     icon: Icons.bolt_rounded,
     gradient: RechargGradients.offerCrimson,
     code: '5GFAST',
@@ -48,6 +54,7 @@ const _offers = [
     title: 'Live Utility Bill Fetch',
     subtitle: 'Electricity · LPG · Cards',
     tag: 'B-ASSURED',
+    logoType: _OfferLogoType.assured,
     icon: Icons.receipt_long_rounded,
     gradient: RechargGradients.offerBlack,
     code: 'BILLSAFE',
@@ -58,6 +65,7 @@ const _offers = [
     title: 'FASTag & Metro Top-Up',
     subtitle: 'ICICI FASTag · Delhi NCMC',
     tag: '1-TAP',
+    logoType: _OfferLogoType.connect,
     icon: Icons.directions_car_rounded,
     gradient: RechargGradients.offerHybrid,
     code: 'TRANSIT1',
@@ -327,30 +335,69 @@ class HomeScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 10),
                               Container(
-                                width: 60,
-                                height: 60,
+                                width: 66,
+                                height: 66,
+                                alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.14),
+                                  color: Colors.white,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: RechargColors.ink
+                                          .withValues(alpha: 0.18),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
                                 ),
-                                child: const Icon(
-                                  Icons.bolt_rounded,
-                                  size: 32,
-                                  color: RechargColors.gold,
-                                ),
+                                child: const BMnemonicMark(height: 40),
                               ),
                             ],
                           ),
                         ),
                       ),
 
-                      // 3. Service Section 1: Recharge & Bills (mirrors DadapayApp ServiceSection)
+                      // 3. Service Section 1: Stage 1 "B" Mnemonic at Bill Payments entry
                       ServiceSectionCard(
-                        title: 'Recharge & Bills',
+                        title: 'Bill Payments',
+                        titleTrailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: RechargColors.line,
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              BMnemonicMark(height: 22),
+                              SizedBox(width: 6),
+                              Text(
+                                'Pay Bill',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: RechargColors.text,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                         promoIcon: Icons.bolt_rounded,
                         promoText: 'Auto-detect Jio, Airtel, Vi & BSNL plans',
                         onMore: () => _openHub(context),
                         items: [
+                          ServiceTileData(
+                            customChild: const BMnemonicMark(height: 38),
+                            label: 'Pay Bills',
+                            lightSurface: true,
+                            onTap: () => _openHub(context),
+                          ),
                           ServiceTileData(
                             icon: Icons.smartphone_rounded,
                             label: 'Mobile\nPrepaid',
@@ -373,12 +420,6 @@ class HomeScreen extends StatelessWidget {
                               context,
                               category: 'Electricity',
                             ),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.local_fire_department_rounded,
-                            label: 'LPG\nGas',
-                            onTap: () =>
-                                _openRecharge(context, category: 'LPG Gas'),
                           ),
                         ],
                       ),
@@ -511,24 +552,38 @@ class HomeScreen extends StatelessWidget {
                                         ),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 9,
+                                            horizontal: 8,
                                             vertical: 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.2),
+                                            color: Colors.white,
                                             borderRadius:
-                                                BorderRadius.circular(20),
+                                                BorderRadius.circular(10),
                                           ),
-                                          child: Text(
-                                            offer.tag,
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 0.5,
+                                          child: switch (offer.logoType) {
+                                            _OfferLogoType.assured =>
+                                              const BAssuredLogoMark(height: 24),
+                                            _OfferLogoType.connect =>
+                                              const BharatConnectLogoMark(
+                                                height: 20,
+                                              ),
+                                            _OfferLogoType.mnemonic => Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const BMnemonicMark(height: 15),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  offer.tag,
+                                                  style: const TextStyle(
+                                                    color: RechargColors.text,
+                                                    fontSize: 9.5,
+                                                    fontWeight: FontWeight.w900,
+                                                    letterSpacing: 0.5,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          ),
+                                          },
                                         ),
                                       ],
                                     ),

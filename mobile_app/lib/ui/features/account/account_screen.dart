@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/ink_tile_icon.dart';
 import '../company/company_info_screen.dart';
 import '../company/legal_docs_screen.dart';
@@ -136,11 +137,7 @@ class AccountScreen extends StatelessWidget {
                                 ),
                                 child: const Row(
                                   children: [
-                                    Icon(
-                                      Icons.verified_user_rounded,
-                                      size: 13,
-                                      color: RechargColors.crimson,
-                                    ),
+                                    BAssuredLogoMark(height: 18),
                                     SizedBox(width: 5),
                                     Text(
                                       'B-Assured Member',
@@ -261,14 +258,14 @@ class AccountScreen extends StatelessWidget {
 
                     // Grouped Lists
                     const SizedBox(height: 20),
-                    const _GroupTitle('Recharges & BBPS Services'),
+                    const _GroupTitle('Bill Payments & Services'),
                     _MenuCard(
                       rows: [
                         _MenuRowData(
-                          icon: Icons.grid_view_rounded,
-                          title: 'All BBPS Categories',
+                          customLeading: const BMnemonicMark(height: 20),
+                          title: 'Bill Payments',
                           subtitle:
-                              '${store.billers.length} live verified billers',
+                              '${store.billers.length} live Bharat Connect billers',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) =>
@@ -458,13 +455,15 @@ class _GroupTitle extends StatelessWidget {
 
 class _MenuRowData {
   const _MenuRowData({
-    required this.icon,
+    this.icon,
+    this.customLeading,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? customLeading;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -493,11 +492,18 @@ class _MenuCard extends StatelessWidget {
               leading: Container(
                 width: 36,
                 height: 36,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: RechargColors.surface2,
+                  color: rows[i].customLeading != null
+                      ? Colors.white
+                      : RechargColors.surface2,
                   borderRadius: BorderRadius.circular(10),
+                  border: rows[i].customLeading != null
+                      ? Border.all(color: RechargColors.line)
+                      : null,
                 ),
-                child: Icon(rows[i].icon, size: 19, color: RechargColors.text),
+                child: rows[i].customLeading ??
+                    Icon(rows[i].icon, size: 19, color: RechargColors.text),
               ),
               title: Text(
                 rows[i].title,

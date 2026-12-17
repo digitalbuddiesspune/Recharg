@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Search, RefreshCw, LifeBuoy, CheckCircle2, AlertCircle, RotateCcw } from "lucide-react";
 import { portalApi, formatRupeesFromPaise } from "../lib/api";
 import OperatorLogo from "../components/OperatorLogo";
+import { BharatConnectLogo } from "../components/BharatConnectMarks";
 
 const INPUT_CLS =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400";
@@ -73,66 +74,77 @@ export default function PaymentsPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-24 py-6 space-y-5">
-      {/* Dark Crimson-Ink Summary Hero (mirrors Recharg mobile_app HistoryScreen) */}
-      <div className="crimson-hero-card rounded-[22px] p-5 sm:p-6 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-1">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/70">
-            BBPS PAYMENTS OVERVIEW
-          </p>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-            My Payments &amp; Order Tracking
-          </h1>
-          <p className="text-xs sm:text-sm text-white/80">
-            Track any recharge or bill payment in real time, repeat orders, or report an issue.
-          </p>
-        </div>
+      {/* Clean White Summary Hero so original full-color Bharat Connect logo has optimum visibility */}
+      <div className="surface-card rounded-[22px] overflow-hidden">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#111318] via-[#E40000] to-[#111318]" />
+        <div className="p-5 sm:p-6 bg-white space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E40000]">
+                BBPS PAYMENTS OVERVIEW
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111318]">
+                My Payments &amp; Order Tracking
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Track any recharge or bill payment in real time, repeat orders, or report an issue.
+              </p>
+            </div>
+            <BharatConnectLogo variant="primary" className="h-10 sm:h-12 w-auto shrink-0" />
+          </div>
 
-        <div className="flex flex-wrap items-center gap-5">
-          <div>
-            <p className="text-xs text-white/70">Total Spent</p>
-            <p className="text-xl sm:text-2xl font-black tabular-nums">
-              {formatRupeesFromPaise(totalSpentPaise)}
-            </p>
+          <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-slate-100">
+            <div>
+              <p className="text-xs text-slate-500">Total Spent</p>
+              <p className="text-xl sm:text-2xl font-black text-[#111318] tabular-nums">
+                {formatRupeesFromPaise(totalSpentPaise)}
+              </p>
+            </div>
+            <div className="h-9 w-px bg-slate-200 hidden sm:block" />
+            <div>
+              <p className="text-xs text-slate-500">Refunded</p>
+              <p className="text-xl sm:text-2xl font-black text-emerald-700 tabular-nums">
+                {formatRupeesFromPaise(refundedPaise)}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={loadTransactions}
+              className="sm:ml-auto inline-flex items-center gap-1.5 rounded-xl bg-[#111318] hover:bg-[#E40000] px-3.5 py-2 text-xs font-extrabold text-white transition-colors"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </button>
           </div>
-          <div className="h-9 w-px bg-white/20 hidden sm:block" />
-          <div>
-            <p className="text-xs text-white/70">Refunded</p>
-            <p className="text-xl sm:text-2xl font-black text-emerald-300 tabular-nums">
-              {formatRupeesFromPaise(refundedPaise)}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={loadTransactions}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-red-50 px-3.5 py-2 text-xs font-extrabold text-[#111318] transition-colors"
-          >
-            <RefreshCw className="h-3.5 w-3.5 text-[#E40000]" />
-            Refresh
-          </button>
         </div>
       </div>
 
-      {/* Track Payment Search Box */}
+      {/* Track Payment Search Box (Stage 2: Transaction Query screen — Bharat Connect logo top-right) */}
       <section className="surface-card rounded-[20px] p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Track a Payment</h2>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
-            {[
-              { id: "TRANS_REF_ID", label: "By Transaction ID" },
-              { id: "MOBILE_NO", label: "By Mobile Number" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMode(tab.id)}
-                className={`rounded-md px-3 py-1 font-semibold transition-colors ${
-                  mode === tab.id ? "bg-white text-[#E40000] shadow-2xs" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+              Transaction Status Query
+            </h2>
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+              {[
+                { id: "TRANS_REF_ID", label: "By Transaction ID" },
+                { id: "MOBILE_NO", label: "By Mobile Number" },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMode(tab.id)}
+                  className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                    mode === tab.id ? "bg-white text-[#E40000] shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
+          <BharatConnectLogo variant="primary" className="h-8 sm:h-9 w-auto shrink-0" />
         </div>
 
         <search>

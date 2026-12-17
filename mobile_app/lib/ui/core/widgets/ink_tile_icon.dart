@@ -5,19 +5,44 @@ import '../theme.dart';
 class InkTileIcon extends StatelessWidget {
   const InkTileIcon({
     super.key,
-    required this.icon,
+    this.icon,
+    this.customChild,
     this.size = 56,
     this.iconSize = 23,
     this.accentCrimson = false,
-  });
+    this.lightSurface = false,
+  }) : assert(icon != null || customChild != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? customChild;
   final double size;
   final double iconSize;
   final bool accentCrimson;
+  final bool lightSurface;
 
   @override
   Widget build(BuildContext context) {
+    if (lightSurface) {
+      return Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          border: Border.all(color: RechargColors.line, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: RechargColors.ink.withValues(alpha: 0.10),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: customChild ?? Icon(icon, size: iconSize, color: RechargColors.ink),
+      );
+    }
+
     final gradient = accentCrimson
         ? RechargGradients.crimsonPill
         : RechargGradients.inkPill;
@@ -61,7 +86,7 @@ class InkTileIcon extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(icon, size: iconSize, color: Colors.white),
+              customChild ?? Icon(icon, size: iconSize, color: Colors.white),
             ],
           ),
         ),

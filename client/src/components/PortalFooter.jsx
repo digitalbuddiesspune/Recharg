@@ -5,9 +5,9 @@ import {
   Mail,
   MapPin,
   Phone,
-  ShieldCheck,
   Zap,
 } from "lucide-react";
+import { BharatConnectLogo } from "./BharatConnectMarks";
 
 const SERVICE_LINKS = [
   { label: "Mobile Prepaid", to: "/recharge?category=Mobile%20Prepaid" },
@@ -162,9 +162,8 @@ export default function PortalFooter() {
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 border border-white/10 px-3 py-1 text-white/80 font-semibold">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              Bharat Connect (BBPS) · B-Assured
+            <span className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 shadow-sm">
+              <BharatConnectLogo variant="primary" className="h-7 w-auto" />
             </span>
           </div>
         </div>

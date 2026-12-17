@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../formatters.dart';
 import '../theme.dart';
+import 'bharat_connect_marks.dart';
 
 /// Mirrors DadapayApp's metallic dark HeroCard — showing live Recharg BBPS
 /// wallet balance, biller network stats, crimson orb glow, and quick Pay CTA.
@@ -149,26 +150,36 @@ class RechargHeroCard extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              const Text(
-                                'BHARAT CONNECT',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.2,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    BMnemonicMark(height: 24),
+                                    SizedBox(width: 6),
+                                    Text(
+                                      'PAY BILL',
+                                      style: TextStyle(
+                                        color: RechargColors.text,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _PillTag(
-                                    label: mode.toUpperCase(),
-                                    crimson: true,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  const _PillTag(label: 'B-ASSURED'),
-                                ],
+                              _PillTag(
+                                label: mode.toUpperCase(),
+                                crimson: true,
                               ),
                             ],
                           ),

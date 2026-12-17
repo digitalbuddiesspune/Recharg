@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/bharat_connect_marks.dart';
 
 /// Live NPCI BBPS Help & Support Center wired to `api.recharg.co`.
 class SupportScreen extends StatefulWidget {
@@ -135,16 +136,23 @@ class _SupportScreenState extends State<SupportScreen> {
               'Help & Support Center',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
+            actions: const [
+              Padding(
+                padding: EdgeInsets.only(right: 14),
+                child: Center(child: BharatConnectLogoMark(height: 28)),
+              ),
+            ],
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
             children: [
-              // Hero Banner
+              // Clean White Hero Banner matching Bharat Connect branding
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: RechargGradients.inkDeep,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: RechargColors.line),
                 ),
                 child: Row(
                   children: [
@@ -169,7 +177,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           Text(
                             '24×7 Bharat Connect Care',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: RechargColors.text,
                               fontSize: 15.5,
                               fontWeight: FontWeight.w800,
                             ),
@@ -178,7 +186,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           Text(
                             'Raise NPCI CMS complaints or track existing tickets live.',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: RechargColors.textDim,
                               fontSize: 12,
                             ),
                           ),
@@ -229,13 +237,20 @@ class _SupportScreenState extends State<SupportScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Report a Payment Issue',
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: RechargColors.text,
-                      ),
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Raise a Complaint',
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              color: RechargColors.text,
+                            ),
+                          ),
+                        ),
+                        BharatConnectLogoMark(height: 24),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -329,13 +344,20 @@ class _SupportScreenState extends State<SupportScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Track Ticket Status',
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: RechargColors.text,
-                      ),
+                    const Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Complaint Status',
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                              color: RechargColors.text,
+                            ),
+                          ),
+                        ),
+                        BharatConnectLogoMark(height: 24),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     Row(

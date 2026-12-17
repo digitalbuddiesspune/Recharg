@@ -3,6 +3,7 @@ import '../../../data/models/bbps_models.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/ink_tile_icon.dart';
 import '../../core/widgets/operator_badge.dart';
 import '../support/support_screen.dart';
@@ -60,12 +61,15 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
       backgroundColor: RechargColors.bg,
       body: Column(
         children: [
-          // Dark crimson-black gradient hero (matches DadapayApp RechargeBills)
+          // Clean white header so original full-color Bharat Connect logo has maximum visibility
           Container(
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 40),
             decoration: const BoxDecoration(
-              gradient: RechargGradients.crimsonHero,
+              color: Colors.white,
+              border: Border(
+                bottom: BorderSide(color: RechargColors.line, width: 1),
+              ),
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
             ),
             child: Column(
@@ -77,7 +81,7 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                       icon: Icons.arrow_back_rounded,
                       onTap: () => Navigator.of(context).pop(),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
                     _HeroCircleButton(
                       icon: Icons.support_agent_rounded,
                       onTap: () => Navigator.of(context).push(
@@ -86,33 +90,36 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                         ),
                       ),
                     ),
+                    const Spacer(),
+                    // Stage 2: Mandatory original full-color Bharat Connect logo top-right on white
+                    const BharatConnectLogoMark(height: 34),
                   ],
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Recharge & Bills',
+                  'Bill Payments & Recharges',
                   style: TextStyle(
-                    fontSize: 23,
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    color: RechargColors.text,
                     letterSpacing: -0.2,
                   ),
                 ),
                 const SizedBox(height: 5),
-                Row(
+                const Row(
                   children: [
                     Icon(
                       Icons.verified_user_rounded,
                       size: 13,
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: RechargColors.crimson,
                     ),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6),
                     Text(
                       'Bharat Connect · pay any bill in seconds',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.78),
+                        color: RechargColors.textDim,
                       ),
                     ),
                   ],
@@ -287,25 +294,34 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                   onSelect: _openFlow,
                 ),
 
-                const SizedBox(height: 22),
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.lock_rounded,
-                      size: 13,
-                      color: RechargColors.textMute,
+                const SizedBox(height: 18),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
                     ),
-                    SizedBox(width: 6),
-                    Text(
-                      '100% B-Assured BBPS · Powered by Recharg',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: RechargColors.textMute,
-                      ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: RechargColors.line),
                     ),
-                  ],
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BAssuredLogoMark(height: 22),
+                        SizedBox(width: 8),
+                        Text(
+                          '100% B-Assured · Powered by Recharg',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: RechargColors.textDim,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -331,9 +347,10 @@ class _HeroCircleButton extends StatelessWidget {
         height: 38,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: 0.14),
+          color: RechargColors.surface2,
+          border: Border.all(color: RechargColors.line),
         ),
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Icon(icon, color: RechargColors.text, size: 20),
       ),
     );
   }

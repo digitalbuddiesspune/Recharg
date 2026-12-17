@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Send, Search, CheckCircle2, AlertCircle, Clock } from "lucide-react";
 import { portalApi, formatRupeesFromPaise } from "../lib/api";
+import { BharatConnectLogo } from "../components/BharatConnectMarks";
 
 const INPUT_CLS =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400";
@@ -87,27 +88,34 @@ export default function SupportPage({ meta }) {
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-24 py-6 space-y-5">
-      <div className="ink-hero-card rounded-[22px] p-5 sm:p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#FF6B6B]">
-            24×7 BHARAT CONNECT CARE
-          </p>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-            Help &amp; Support Center
-          </h1>
-          <p className="text-xs sm:text-sm text-white/75 max-w-lg">
-            Raise a BBPS complaint if your payment was debited without recharge/bill credit, or track an existing ticket in real time.
-          </p>
+      {/* Clean White Support Hero so original full-color Bharat Connect logo has optimum visibility */}
+      <div className="surface-card rounded-[22px] overflow-hidden">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#111318] via-[#E40000] to-[#111318]" />
+        <div className="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E40000]">
+              24×7 BHARAT CONNECT CARE
+            </p>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111318]">
+              Help &amp; Support Center
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 max-w-lg">
+              Raise a BBPS complaint if your payment was debited without recharge/bill credit, or track an existing ticket in real time.
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-3 shrink-0 self-end sm:self-start">
+            <BharatConnectLogo variant="primary" className="h-10 sm:h-12 w-auto" />
+            <img
+              src="/images/secure.webp"
+              alt="Secure BBPS customer support and instant refund illustration"
+              width="160"
+              height="120"
+              loading="lazy"
+              decoding="async"
+              className="hidden sm:block h-20 w-32 object-cover rounded-xl border border-slate-200 shadow-xs"
+            />
+          </div>
         </div>
-        <img
-          src="/images/secure.webp"
-          alt="Secure BBPS customer support and instant refund illustration"
-          width="160"
-          height="120"
-          loading="lazy"
-          decoding="async"
-          className="h-24 w-36 object-cover rounded-xl border border-white/20 shadow-lg shrink-0"
-        />
       </div>
 
       {banner && (
@@ -124,13 +132,18 @@ export default function SupportPage({ meta }) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Raise Complaint Form */}
+        {/* Raise Complaint Form (Stage 2: Bharat Connect logo top-right) */}
         <section className="lg:col-span-7 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Report a Payment Issue</h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Submitted directly to Bharat Connect (NPCI CMS) for guaranteed resolution.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                Raise a Complaint
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Submitted directly to Bharat Connect (NPCI CMS) for guaranteed resolution.
+              </p>
+            </div>
+            <BharatConnectLogo variant="primary" className="h-8 w-auto shrink-0" />
           </div>
 
           <form onSubmit={handleRaiseTicket} className="space-y-3.5">
@@ -213,10 +226,15 @@ export default function SupportPage({ meta }) {
           </div>
         </section>
 
-        {/* Right: Track Ticket + My Tickets */}
+        {/* Right: Track Ticket + My Tickets (Stage 2: Complaint Status screen — Bharat Connect logo top-right) */}
         <div className="lg:col-span-5 space-y-4">
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Track Ticket Status</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                Complaint Status
+              </h2>
+              <BharatConnectLogo variant="primary" className="h-7 sm:h-8 w-auto shrink-0" />
+            </div>
             <form onSubmit={handleTrack} className="flex gap-2">
               <input
                 value={trackId}

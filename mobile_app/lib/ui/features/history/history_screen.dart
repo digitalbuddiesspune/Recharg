@@ -4,6 +4,7 @@ import '../../../data/models/bbps_models.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/operator_badge.dart';
 import '../recharge/recharge_flow_screen.dart';
 import '../support/support_screen.dart';
@@ -56,11 +57,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
           bottom: false,
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
+              Container(
+                color: Colors.white,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                child: const Row(
                   children: [
-                    const Text(
+                    Text(
                       'Transaction History',
                       style: TextStyle(
                         fontSize: 20,
@@ -68,39 +70,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         color: RechargColors.text,
                       ),
                     ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: () => _openTrackSheet(context),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: RechargColors.ink,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.search_rounded,
-                              size: 14,
-                              color: Colors.white,
-                            ),
-                            SizedBox(width: 5),
-                            Text(
-                              'Track Status',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                    Spacer(),
+                    // Stage 2: Mandatory original full-color Bharat Connect logo top-right on white
+                    BharatConnectLogoMark(height: 30),
                   ],
                 ),
               ),
@@ -210,6 +182,39 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     color: Colors.white.withValues(alpha: 0.78),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const Spacer(),
+                                GestureDetector(
+                                  onTap: () => _openTrackSheet(context),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.search_rounded,
+                                          size: 14,
+                                          color: RechargColors.crimson,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          'Track Status',
+                                          style: TextStyle(
+                                            color: RechargColors.text,
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -574,13 +579,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Track a BBPS Payment',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: RechargColors.text,
-                    ),
+                  const Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Transaction Status Query',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            color: RechargColors.text,
+                          ),
+                        ),
+                      ),
+                      BharatConnectLogoMark(height: 26),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   Row(

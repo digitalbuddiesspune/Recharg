@@ -4,16 +4,20 @@ import 'ink_tile_icon.dart';
 
 class ServiceTileData {
   const ServiceTileData({
-    required this.icon,
+    this.icon,
+    this.customChild,
     required this.label,
     required this.onTap,
     this.accentCrimson = false,
-  });
+    this.lightSurface = false,
+  }) : assert(icon != null || customChild != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? customChild;
   final String label;
   final VoidCallback onTap;
   final bool accentCrimson;
+  final bool lightSurface;
 }
 
 /// Mirrors DadapayApp's `ServiceSection` card:
@@ -27,6 +31,7 @@ class ServiceSectionCard extends StatelessWidget {
     required this.promoText,
     required this.promoIcon,
     required this.onMore,
+    this.titleTrailing,
   });
 
   final String title;
@@ -34,6 +39,7 @@ class ServiceSectionCard extends StatelessWidget {
   final String promoText;
   final IconData promoIcon;
   final VoidCallback onMore;
+  final Widget? titleTrailing;
 
   @override
   Widget build(BuildContext context) {
@@ -67,15 +73,18 @@ class ServiceSectionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w800,
-                  color: RechargColors.text,
-                  letterSpacing: 0.1,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w800,
+                    color: RechargColors.text,
+                    letterSpacing: 0.1,
+                  ),
                 ),
               ),
+              ?titleTrailing,
             ],
           ),
           const SizedBox(height: 16),
@@ -92,9 +101,11 @@ class ServiceSectionCard extends StatelessWidget {
                     children: [
                       InkTileIcon(
                         icon: item.icon,
+                        customChild: item.customChild,
                         size: 56,
                         iconSize: 24,
                         accentCrimson: item.accentCrimson,
+                        lightSurface: item.lightSurface,
                       ),
                       const SizedBox(height: 8),
                       Text(

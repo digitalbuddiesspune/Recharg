@@ -15,6 +15,7 @@ import {
   RotateCcw,
   ReceiptText,
   ChevronRight,
+  Volume2,
 } from "lucide-react";
 import {
   portalApi,
@@ -23,6 +24,11 @@ import {
 } from "../lib/api";
 import CategoryIcon, { CATEGORY_ICON_STYLES } from "../components/CategoryIcon";
 import OperatorLogo from "../components/OperatorLogo";
+import {
+  BharatConnectLogo,
+  BAssuredLogo,
+  playBharatConnectMogo,
+} from "../components/BharatConnectMarks";
 
 const CONSUMER_PAYMENT_MODES = [
   { id: "UPI", label: "UPI", hint: "VPA / UPI ID", placeholder: "yourname@upi" },
@@ -461,12 +467,41 @@ export default function RechargePage({ onRefreshMeta }) {
       return;
     }
 
+    const ccfTotalPaise = Number(
+      res.data.custConvFee || ccf1Data?.finalCCF1Paise || 0
+    );
+    const gstPaise = ccf1Data
+      ? Math.round(
+          Math.max(
+            0,
+            Number(ccf1Data.finalCCF1Rupees || 0) -
+              Number(ccf1Data.baseCCF1Rupees || 0)
+          ) * 100
+        )
+      : 0;
+    const baseCcfPaise = Math.max(0, ccfTotalPaise - gstPaise);
+
+    // Stage 3: Play Bharat Connect MOGO sonic branding at the exact moment B Assured appears
+    playBharatConnectMogo();
+
     setReceipt({
       ...res.data,
       billerName: selectedBiller.billerName,
       billerCategory: selectedBiller.billerCategory,
       billerId: selectedBiller.billerId,
       paymentMode,
+      paymentChannel: "INT",
+      registeredMobile: customerMobile || paramValues["Mobile Number"] || "—",
+      billNumber:
+        fetchedBill?.billerResponse?.billNumber || res.data.respBillNumber || "—",
+      billDate:
+        fetchedBill?.billerResponse?.billDate || res.data.respBillDate || "—",
+      dueDate:
+        fetchedBill?.billerResponse?.dueDate || res.data.respDueDate || "—",
+      ccfTotalPaise,
+      baseCcfPaise,
+      gstPaise,
+      txnStatus: "SUCCESS",
       paidAt: new Date().toLocaleString("en-IN"),
     });
     portalApi.listTransactions(12).then((tRes) => {
@@ -475,115 +510,213 @@ export default function RechargePage({ onRefreshMeta }) {
     onRefreshMeta?.();
   }
 
+  // Smoothly scroll to top whenever Payment Confirmation receipt opens
+  useEffect(() => {
+    if (receipt) {
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    }
+  }, [receipt]);
+
   const isFetchMandatory = selectedBiller?.billerFetchRequiremet === "MANDATORY";
   const isCreditCardBiller = selectedBiller?.billerCategory === "Credit Card";
   const totalPayableRupees = ccf1Data
     ? ccf1Data.totalPayableRupees
     : Number(amountRupees || 0);
 
-  // Full-width 2-column B-Assured Receipt View
+  // Stage 3: B Assured Payment Confirmation + Digital & 210mm Print Receipt (pure white background)
   if (receipt) {
-    return (
-      <div className="w-full px-4 sm:px-6 lg:px-24 py-5">
-        <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-5 space-y-4 lg:border-r lg:border-slate-100 lg:pr-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span className="h-9 w-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="h-5 w-5" />
-                </span>
-                <div>
-                  <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Payment Successful</h1>
-                  <p className="text-xs sm:text-sm text-slate-500">{receipt.paidAt}</p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                B-Assured
-              </span>
-            </div>
+    const billAmountPaise = Number(receipt.respAmount || 0);
+    const ccfTotalPaise = Number(receipt.ccfTotalPaise ?? receipt.custConvFee ?? 0);
+    const gstPaise = Number(receipt.gstPaise || 0);
+    const baseCcfPaise = Number(
+      receipt.baseCcfPaise ?? Math.max(0, ccfTotalPaise - gstPaise)
+    );
+    const grandTotalPaise = billAmountPaise + ccfTotalPaise;
 
-            <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <OperatorLogo billerId={receipt.billerId} name={receipt.billerName} size="sm" />
-                <div className="min-w-0">
-                  <p className="text-xs text-slate-500">{receipt.billerCategory}</p>
-                  <p className="text-sm font-bold text-slate-900 truncate">{receipt.billerName}</p>
-                </div>
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-24 py-6">
+        <div className="receipt-print-sheet max-w-4xl mx-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm space-y-6">
+          {/* Top White-Background Header: Biller Logo (Top-Left, 12mm print) & B Assured Logo (Top-Right, 30mm print) */}
+          <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-200 bg-white">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="receipt-biller-logo shrink-0 flex items-center justify-center">
+                <OperatorLogo
+                  billerId={receipt.billerId}
+                  name={receipt.billerName}
+                  size="md"
+                />
               </div>
-              <div className="text-right shrink-0">
-                <p className="text-xs text-slate-500">Paid</p>
-                <p className="text-base font-bold text-emerald-700 tabular-nums">
-                  {formatRupeesFromPaise(Number(receipt.respAmount) + Number(receipt.custConvFee || 0))}
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  {receipt.billerCategory}
+                </p>
+                <h1 className="text-base sm:text-lg font-extrabold text-slate-900 truncate">
+                  {receipt.billerName}
+                </h1>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Payment Confirmation &amp; Tax Receipt
                 </p>
               </div>
             </div>
 
-            <div className="no-print flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                Print Receipt
-              </button>
-              <Link
-                to={`/support?txnRefId=${receipt.txnRefId}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Need Help?
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setReceipt(null);
-                  setFetchedBill(null);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-black hover:bg-[#E40000] px-3.5 py-2 text-xs font-semibold text-white transition-colors"
-              >
-                Another Recharge
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+            <div className="shrink-0 flex flex-col items-end gap-1.5">
+              <BAssuredLogo
+                variant="primary"
+                className="h-12 sm:h-16 w-auto receipt-bassured-logo"
+              />
             </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
-              Transaction Details
+          {/* Payment Successful Status Row */}
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="h-10 w-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <CheckCircle2 className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="flex items-center gap-2">
+                  <p className="text-base sm:text-lg font-extrabold text-slate-900">
+                    Payment Successful
+                  </p>
+                  <span className="rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    {receipt.txnStatus || "SUCCESS"}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Transaction Date &amp; Time: <span className="font-medium text-slate-800">{receipt.paidAt}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="text-left sm:text-right">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                Total Amount Paid
+              </p>
+              <p className="text-2xl font-black text-emerald-700 tabular-nums">
+                {formatRupeesFromPaise(grandTotalPaise)}
+              </p>
+            </div>
+          </div>
+
+          {/* Complete Bharat Connect Digital Receipt Details */}
+          <div className="space-y-3">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Bharat Connect Receipt Details
             </h2>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <dt className="text-slate-500">Transaction ID</dt>
-                <dd className="font-mono font-semibold text-slate-900">{receipt.txnRefId}</dd>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-xs">
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">B-Connect Txn ID</dt>
+                <dd className="font-mono font-bold text-slate-900 text-right">{receipt.txnRefId}</dd>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <dt className="text-slate-500">Approval Ref</dt>
-                <dd className="font-mono text-slate-800">{receipt.approvalRefNumber}</dd>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Approval Ref No.</dt>
+                <dd className="font-mono font-semibold text-slate-800 text-right">{receipt.approvalRefNumber || "—"}</dd>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <dt className="text-slate-500">Bill Amount</dt>
-                <dd className="tabular-nums text-slate-800">{formatRupeesFromPaise(receipt.respAmount)}</dd>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Biller Name</dt>
+                <dd className="font-semibold text-slate-900 text-right">{receipt.billerName}</dd>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <dt className="text-slate-500">Convenience Fee</dt>
-                <dd className="tabular-nums text-slate-800">{formatRupeesFromPaise(receipt.custConvFee || 0)}</dd>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Customer Name</dt>
+                <dd className="font-semibold text-slate-800 text-right">{receipt.respCustomerName || "—"}</dd>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Registered Mobile No.</dt>
+                <dd className="font-mono text-slate-800 text-right">{receipt.registeredMobile}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Bill Number</dt>
+                <dd className="font-mono text-slate-800 text-right">{receipt.billNumber}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Bill Date</dt>
+                <dd className="font-mono text-slate-800 text-right">{receipt.billDate}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Bill Due Date</dt>
+                <dd className="font-mono text-slate-800 text-right">{receipt.dueDate}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
                 <dt className="text-slate-500">Payment Mode</dt>
-                <dd className="text-slate-800">{receipt.paymentMode}</dd>
+                <dd className="font-semibold text-slate-800 text-right">{receipt.paymentMode}</dd>
               </div>
-              <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <dt className="text-slate-500">Customer</dt>
-                <dd className="text-slate-800">{receipt.respCustomerName}</dd>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Payment Channel</dt>
+                <dd className="font-mono font-semibold text-slate-800 text-right">{receipt.paymentChannel || "INT"}</dd>
               </div>
               {(receipt.inputParams?.input || []).map((inp) => (
-                <div key={inp.paramName} className="flex justify-between py-1.5 border-b border-slate-100">
+                <div key={inp.paramName} className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
                   <dt className="text-slate-500">{inp.paramName}</dt>
-                  <dd className="font-mono text-slate-800">{inp.paramValue}</dd>
+                  <dd className="font-mono font-semibold text-slate-800 text-right">{inp.paramValue}</dd>
                 </div>
               ))}
             </dl>
+          </div>
+
+          {/* 210mm Paper & Online Payment Summary Table (Mandatory Txn ID, CCF & GST columns) */}
+          <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full text-xs text-left">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <th scope="col" className="px-3.5 py-2.5 font-bold">B-Connect Txn ID</th>
+                  <th scope="col" className="px-3.5 py-2.5 font-bold text-right">Bill Amount</th>
+                  <th scope="col" className="px-3.5 py-2.5 font-bold text-right">Consumer Convenience Fee (CCF)</th>
+                  <th scope="col" className="px-3.5 py-2.5 font-bold text-right">GST</th>
+                  <th scope="col" className="px-3.5 py-2.5 font-bold text-right">Total Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-white text-slate-900">
+                  <td className="px-3.5 py-3 font-mono font-bold">{receipt.txnRefId}</td>
+                  <td className="px-3.5 py-3 text-right tabular-nums">{formatRupeesFromPaise(billAmountPaise)}</td>
+                  <td className="px-3.5 py-3 text-right tabular-nums">{formatRupeesFromPaise(baseCcfPaise)}</td>
+                  <td className="px-3.5 py-3 text-right tabular-nums">{formatRupeesFromPaise(gstPaise)}</td>
+                  <td className="px-3.5 py-3 text-right font-extrabold text-emerald-700 tabular-nums">
+                    {formatRupeesFromPaise(grandTotalPaise)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Actions Row (hidden on paper print) */}
+          <div className="no-print flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Print Receipt (210mm)
+              </button>
+              <button
+                type="button"
+                onClick={() => playBharatConnectMogo()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+              >
+                <Volume2 className="h-3.5 w-3.5 text-[#E40000]" />
+                Replay Chime
+              </button>
+              <Link
+                to={`/support?txnRefId=${receipt.txnRefId}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              >
+                Need Help?
+              </Link>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setReceipt(null);
+                setFetchedBill(null);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#111318] hover:bg-[#E40000] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors"
+            >
+              Another Recharge
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </div>
@@ -592,29 +725,34 @@ export default function RechargePage({ onRefreshMeta }) {
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-24 py-5 space-y-4">
-      {/* Compact Category Switcher Bar */}
-      <div className="surface-card rounded-2xl p-1.5 overflow-x-auto">
-        <div className="flex items-center gap-1 min-w-max" role="tablist" aria-label="Service Categories">
-          {SERVICE_CATEGORIES.map((cat) => {
-            const active = activeCategory === cat.key;
-            return (
-              <button
-                key={cat.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => selectCategory(cat.key)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
-                  active
-                    ? "ink-tile-crimson text-white"
-                    : "text-slate-600 hover:bg-[#FEF2F2] hover:text-[#E40000]"
-                }`}
-              >
-                <CategoryIcon category={cat.key} className="h-3.5 w-3.5 relative z-10" />
-                <span className="relative z-10">{cat.label}</span>
-              </button>
-            );
-          })}
+      {/* Stage 2: Bharat Connect Horizontal Logo (Top Right-Hand Corner with optimum visibility across Biller Selection, Bill Fetch & Bill Payment) */}
+      <div className="surface-card rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="overflow-x-auto flex-1 min-w-0">
+          <div className="flex items-center gap-1 min-w-max" role="tablist" aria-label="Service Categories">
+            {SERVICE_CATEGORIES.map((cat) => {
+              const active = activeCategory === cat.key;
+              return (
+                <button
+                  key={cat.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => selectCategory(cat.key)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
+                    active
+                      ? "ink-tile-crimson text-white"
+                      : "text-slate-600 hover:bg-[#FEF2F2] hover:text-[#E40000]"
+                  }`}
+                >
+                  <CategoryIcon category={cat.key} className="h-3.5 w-3.5 relative z-10" />
+                  <span className="relative z-10">{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="pl-3 border-l border-slate-200 shrink-0 flex items-center">
+          <BharatConnectLogo variant="primary" className="h-8 sm:h-10 w-auto" />
         </div>
       </div>
 
@@ -646,10 +784,7 @@ export default function RechargePage({ onRefreshMeta }) {
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-700 shrink-0">
-              <ShieldCheck className="h-3 w-3" />
-              BBPS
-            </span>
+            <BharatConnectLogo variant="primary" className="h-7 w-auto shrink-0" />
           </div>
 
           {/* Main Checkout Form */}
@@ -691,7 +826,7 @@ export default function RechargePage({ onRefreshMeta }) {
                     placeholder="Enter 10-digit mobile number (e.g. 8788626281)"
                     autoCorrect="off"
                     spellCheck={false}
-                    className={`${INPUT_CLS} font-mono font-semibold text-sm`}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-semibold text-slate-900 placeholder:text-slate-400 hover:border-slate-400 transition-colors"
                     required
                   />
                 </div>
