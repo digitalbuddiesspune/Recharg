@@ -106,7 +106,10 @@ const SIDEBAR_GROUPS = [
         icon: Building2,
         items: [
           { label: "About Dramivo Pvt Ltd", to: "/company" },
-          { label: "Statutory IDs, MOA & Directors", to: "/company" },
+          { label: "Privacy Policy", to: "/privacy-policy" },
+          { label: "Terms & Conditions", to: "/terms" },
+          { label: "Refund & Cancellation", to: "/refund-policy" },
+          { label: "Grievance Redressal", to: "/grievance-policy" },
         ],
       },
     ],

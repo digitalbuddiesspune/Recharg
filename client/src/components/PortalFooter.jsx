@@ -25,6 +25,10 @@ const QUICK_LINKS = [
   { label: "Wallet & Passbook", to: "/wallet" },
   { label: "Help & Support Center", to: "/support" },
   { label: "Company & Legal Info", to: "/company" },
+  { label: "Privacy Policy", to: "/privacy-policy" },
+  { label: "Terms & Conditions", to: "/terms" },
+  { label: "Refund & Cancellation", to: "/refund-policy" },
+  { label: "Grievance Policy", to: "/grievance-policy" },
 ];
 
 export default function PortalFooter() {
@@ -138,9 +142,23 @@ export default function PortalFooter() {
 
         {/* Bottom Copyright & Trust Strip */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/55">
-          <p>
-            © {new Date().getFullYear()} Dramivo Private Limited. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <p>
+              © {new Date().getFullYear()} Dramivo Private Limited. All rights reserved.
+            </p>
+            <Link to="/privacy-policy" className="hover:text-white transition-colors">
+              Privacy
+            </Link>
+            <Link to="/terms" className="hover:text-white transition-colors">
+              Terms
+            </Link>
+            <Link to="/refund-policy" className="hover:text-white transition-colors">
+              Refunds
+            </Link>
+            <Link to="/grievance-policy" className="hover:text-white transition-colors">
+              Grievance
+            </Link>
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 border border-white/10 px-3 py-1 text-white/80 font-semibold">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />

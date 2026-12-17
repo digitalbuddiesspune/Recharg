@@ -4,6 +4,7 @@ import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ink_tile_icon.dart';
 import '../company/company_info_screen.dart';
+import '../company/legal_docs_screen.dart';
 import '../recharge/recharge_bills_hub_screen.dart';
 import '../recharge/recharge_flow_screen.dart';
 import '../support/support_screen.dart';
@@ -315,6 +316,16 @@ class AccountScreen extends StatelessWidget {
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => const CompanyInfoScreen(),
+                            ),
+                          ),
+                        ),
+                        _MenuRowData(
+                          icon: Icons.gavel_rounded,
+                          title: 'Privacy, Terms & Refund Policies',
+                          subtitle: 'DPDP Privacy, Terms of Use, Refunds & Grievance',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const LegalDocsScreen(),
                             ),
                           ),
                         ),

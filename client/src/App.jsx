@@ -7,6 +7,7 @@ import PaymentsPage from "./pages/PaymentsPage";
 import WalletPage from "./pages/WalletPage";
 import SupportPage from "./pages/SupportPage";
 import CompanyPage from "./pages/CompanyPage";
+import LegalPage from "./pages/LegalPage";
 import { portalApi } from "./lib/api";
 
 export default function App() {
@@ -30,6 +31,10 @@ export default function App() {
         <Route path="wallet" element={<WalletPage />} />
         <Route path="support" element={<SupportPage meta={meta} />} />
         <Route path="company" element={<CompanyPage />} />
+        <Route path="privacy-policy" element={<LegalPage docKey="privacy" />} />
+        <Route path="terms" element={<LegalPage docKey="terms" />} />
+        <Route path="refund-policy" element={<LegalPage docKey="refund" />} />
+        <Route path="grievance-policy" element={<LegalPage docKey="grievance" />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
