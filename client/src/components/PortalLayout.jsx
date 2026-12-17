@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ChevronDown,
   UserCircle2,
@@ -17,8 +17,10 @@ import {
   CreditCard,
   Car,
   PlayCircle,
+  Building2,
 } from "lucide-react";
 import { formatINR } from "../lib/api";
+import PortalFooter from "./PortalFooter";
 
 const NAV_DROPDOWNS = [
   {
@@ -98,6 +100,15 @@ const SIDEBAR_GROUPS = [
           { label: "Track Complaint Ticket", to: "/support" },
         ],
       },
+      {
+        id: "company",
+        label: "Company & Legal",
+        icon: Building2,
+        items: [
+          { label: "About Dramivo Pvt Ltd", to: "/company" },
+          { label: "Statutory IDs, MOA & Directors", to: "/company" },
+        ],
+      },
     ],
   },
   {
@@ -165,10 +176,15 @@ const SIDEBAR_GROUPS = [
 ];
 
 export default function PortalLayout({ meta }) {
+  const { pathname, search } = useLocation();
   const [openDropdown, setOpenDropdown] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [openSidebarGroups, setOpenSidebarGroups] = useState({});
   const headerRef = useRef(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }, [pathname, search]);
 
   function toggleSidebarGroup(id) {
     setOpenSidebarGroups((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -417,10 +433,13 @@ export default function PortalLayout({ meta }) {
         </div>
       )}
 
-      {/* Main Route Content — extra bottom padding on mobile for floating 3D nav bar */}
-      <main className="flex-1 w-full pb-24 md:pb-6">
+      {/* Main Route Content */}
+      <main className="flex-1 w-full">
         <Outlet />
       </main>
+
+      {/* Global Corporate & BBPS Footer */}
+      <PortalFooter />
 
       {/* Mobile Floating 3D Rounded Bottom Navigation Bar (mirrors mobile_app & DadapayApp) */}
       <nav

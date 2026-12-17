@@ -6,6 +6,7 @@ import RechargePage from "./pages/RechargePage";
 import PaymentsPage from "./pages/PaymentsPage";
 import WalletPage from "./pages/WalletPage";
 import SupportPage from "./pages/SupportPage";
+import CompanyPage from "./pages/CompanyPage";
 import { portalApi } from "./lib/api";
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="wallet" element={<WalletPage />} />
         <Route path="support" element={<SupportPage meta={meta} />} />
+        <Route path="company" element={<CompanyPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

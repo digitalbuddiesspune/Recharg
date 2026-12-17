@@ -3,6 +3,7 @@ import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/ink_tile_icon.dart';
+import '../company/company_info_screen.dart';
 import '../recharge/recharge_bills_hub_screen.dart';
 import '../recharge/recharge_flow_screen.dart';
 import '../support/support_screen.dart';
@@ -304,9 +305,19 @@ class AccountScreen extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 18),
-                    const _GroupTitle('Support & Live API'),
+                    const _GroupTitle('Company, Support & Live API'),
                     _MenuCard(
                       rows: [
+                        _MenuRowData(
+                          icon: Icons.apartment_rounded,
+                          title: 'About Dramivo Private Limited',
+                          subtitle: 'CIN, GSTIN, PAN, TAN, Udyam, Directors & MOA',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const CompanyInfoScreen(),
+                            ),
+                          ),
+                        ),
                         _MenuRowData(
                           icon: Icons.support_agent_rounded,
                           title: 'NPCI BBPS Help & Complaints',
