@@ -126,7 +126,9 @@ export default function PortalFooter() {
               </p>
               <p className="flex items-center gap-2 font-mono">
                 <Phone className="h-3.5 w-3.5 text-[#E40000] shrink-0" />
-                <span>+91 70966 11156 · +91 93282 20017</span>
+                <a href="tel:+917259133404" className="hover:text-white transition-colors">
+                  +91 72591 33404
+                </a>
               </p>
             </div>
 

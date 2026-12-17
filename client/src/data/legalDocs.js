@@ -6,7 +6,7 @@ export const LEGAL_META = {
   gstin: "27AAMCD5442Q1ZY",
   udyam: "UDYAM-MH-26-1141359",
   email: "operations@recharg.co",
-  phones: "+91 70966 11156 / +91 93282 20017",
+  phones: "+91 72591 33404",
   registeredOffice:
     "Unit No. A-203 & 204, Kotia Nirman Commercial Premises Co-op Society Ltd, New Link Road, Andheri West, Mumbai Suburban, Mumbai – 400053, Maharashtra, India",
   operationalOffice:
@@ -192,7 +192,7 @@ export const LEGAL_DOCS = {
         heading: "2. Level 1 — Self-Service & Customer Support",
         paragraphs: [
           "Log a complaint directly through the Recharg Help & Support Center (/support) using your Transaction Reference ID and select the applicable NPCI disposition reason. You will receive a unique BBPS Complaint ID instantly and can track live resolution updates anytime.",
-          "You may also email our support desk at operations@recharg.co or call +91 70966 11156 (Monday to Saturday, 10:00 AM – 6:30 PM IST). All Level 1 queries are acknowledged within 24–48 hours.",
+          "You may also email our support desk at operations@recharg.co or call +91 72591 33404 (Monday to Saturday, 10:00 AM – 6:30 PM IST). All Level 1 queries are acknowledged within 24–48 hours.",
         ],
       },
       {
@@ -204,7 +204,7 @@ export const LEGAL_DOCS = {
           "Entity: Dramivo Private Limited (CIN: U62099MH2026PTC469447)",
           "Designated Officer: Grievance Officer (Directors — Prashant Dineshbhai Gilatar / Pinkeshkumar Jayeshbhai Jadawala)",
           "Registered Office: Unit No. A-203 & 204, Kotia Nirman Commercial Premises Co-op Society Ltd, New Link Road, Andheri West, Mumbai – 400053, Maharashtra",
-          "Email: operations@recharg.co · Phone: +91 70966 11156 / +91 93282 20017",
+          "Email: operations@recharg.co · Phone: +91 72591 33404",
           "Target Resolution: Within 7 to 15 business days of escalation.",
         ],
       },

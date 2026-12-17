@@ -108,7 +108,7 @@ const _docs = [
         'After 24 hrs: Electricity, LPG Gas, Credit Card, Prepaid Meter, and other utility bills.',
       ]),
       _LegalSection('2. Level 1 — Customer Support', [
-        'Raise a ticket in Help & Support using your Transaction ID, or email operations@recharg.co / call +91 70966 11156 (Mon–Sat, 10:00 AM – 6:30 PM IST). Acknowledged within 24–48 hours.',
+        'Raise a ticket in Help & Support using your Transaction ID, or email operations@recharg.co / call +91 72591 33404 (Mon–Sat, 10:00 AM – 6:30 PM IST). Acknowledged within 24–48 hours.',
       ]),
       _LegalSection('3. Level 2 — Grievance Officer', [
         'Escalate unresolved tickets after 7 business days to the Designated Grievance Officer (Directors: Prashant Dineshbhai Gilatar / Pinkeshkumar Jayeshbhai Jadawala), Dramivo Private Limited, Andheri West, Mumbai – 400053. Resolution target: 7–15 business days.',

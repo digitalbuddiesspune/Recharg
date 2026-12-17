@@ -27,7 +27,7 @@ const DIRECTORS = [
     name: "Prashant Dineshbhai Gilatar",
     role: "Director & Co-Founder",
     location: "Surat, Gujarat – 395005",
-    phone: "+91 93282 20017",
+    phone: "+91 72591 33404",
     panMasked: "BWDPG****A",
     aadhaarMasked: "XXXX XXXX 4355",
   },
@@ -36,7 +36,7 @@ const DIRECTORS = [
     name: "Pinkeshkumar Jayeshbhai Jadawala",
     role: "Director & Co-Founder",
     location: "Surat, Gujarat – 395005",
-    phone: "+91 81601 81207",
+    phone: "+91 72591 33404",
     panMasked: "AUMPJ****Q",
     aadhaarMasked: "XXXX XXXX 1684",
   },
@@ -215,9 +215,9 @@ export default function CompanyPage() {
               </div>
               <div className="rounded-xl border border-slate-200/80 px-3.5 py-2.5">
                 <dt className="text-slate-500 flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-[#E40000]" /> Contact Numbers
+                  <Phone className="h-3.5 w-3.5 text-[#E40000]" /> Contact Number
                 </dt>
-                <dd className="font-bold font-mono text-[#111318] mt-0.5">+91 70966 11156 · +91 93282 20017</dd>
+                <dd className="font-bold font-mono text-[#111318] mt-0.5">+91 72591 33404</dd>
               </div>
               <div className="rounded-xl border border-slate-200/80 px-3.5 py-2.5">
                 <dt className="text-slate-500">ROC &amp; Commencement</dt>
