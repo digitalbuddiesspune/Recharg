@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import '../models/bbps_models.dart';
+import 'http_client_factory.dart';
 
 class ApiResponse<T> {
   const ApiResponse({
@@ -21,10 +22,10 @@ class ApiResponse<T> {
 
 class BbpsApiService {
   BbpsApiService({http.Client? client, String? baseUrl})
-      : _client = client ?? http.Client(),
+      : _client = client ?? createPlatformHttpClient(),
         baseUrl = _resolveBaseUrl(baseUrl);
 
-  static const String _fallbackBackendUrl = 'https://api.recharg.co';
+  static const String _fallbackBackendUrl = 'https://data.recharg.co';
 
   static String _resolveBaseUrl(String? override) {
     if (override != null && override.trim().isNotEmpty) {
@@ -55,46 +56,77 @@ class BbpsApiService {
       'Accept': 'application/json',
     };
 
-    try {
-      late final http.Response res;
-      if (method == 'POST') {
-        res = await _client
-            .post(uri, headers: headers, body: jsonEncode(body ?? const {}))
-            .timeout(const Duration(seconds: 25));
-      } else {
-        res = await _client
-            .get(uri, headers: headers)
-            .timeout(const Duration(seconds: 25));
-      }
+    Object? lastError;
 
-      Map<String, dynamic> decoded = const {};
-      if (res.body.isNotEmpty) {
-        final dynamic parsed = jsonDecode(res.body);
-        if (parsed is Map<String, dynamic>) {
-          decoded = parsed;
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      // Attempt 1 uses the primary platform client (Cronet on Android).
+      // Attempt 2 falls back to a fresh standard http.Client in case Cronet or
+      // a stale socket failed during a Wi-Fi <-> 5G handoff.
+      final useFallbackClient = attempt == 2;
+      final client = useFallbackClient ? http.Client() : _client;
+      try {
+        late final http.Response res;
+        if (method == 'POST') {
+          res = await client
+              .post(uri, headers: headers, body: jsonEncode(body ?? const {}))
+              .timeout(const Duration(seconds: 25));
+        } else {
+          res = await client
+              .get(uri, headers: headers)
+              .timeout(const Duration(seconds: 25));
         }
-      }
 
-      final ok = res.statusCode >= 200 && res.statusCode < 300;
-      String? errorMsg;
-      if (!ok) {
-        errorMsg = _extractError(decoded) ?? 'Request failed (${res.statusCode})';
-      }
+        Map<String, dynamic> decoded = const {};
+        if (res.body.isNotEmpty) {
+          final dynamic parsed = jsonDecode(res.body);
+          if (parsed is Map<String, dynamic>) {
+            decoded = parsed;
+          }
+        }
 
-      return ApiResponse<Map<String, dynamic>>(
-        ok: ok,
-        statusCode: res.statusCode,
-        data: decoded,
-        raw: decoded,
-        error: errorMsg,
-      );
-    } catch (e) {
-      return ApiResponse<Map<String, dynamic>>(
-        ok: false,
-        statusCode: 0,
-        error: 'Network error: $e',
-      );
+        final ok = res.statusCode >= 200 && res.statusCode < 300;
+        String? errorMsg;
+        if (!ok) {
+          errorMsg =
+              _extractError(decoded) ?? 'Request failed (${res.statusCode})';
+        }
+
+        return ApiResponse<Map<String, dynamic>>(
+          ok: ok,
+          statusCode: res.statusCode,
+          data: decoded,
+          raw: decoded,
+          error: errorMsg,
+        );
+      } catch (e) {
+        lastError = e;
+        if (attempt == 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+      } finally {
+        if (useFallbackClient) client.close();
+      }
     }
+
+    return ApiResponse<Map<String, dynamic>>(
+      ok: false,
+      statusCode: 0,
+      error: _friendlyNetworkError(lastError),
+    );
+  }
+
+  String _friendlyNetworkError(Object? err) {
+    final raw = err?.toString() ?? '';
+    final detail = raw.length > 140 ? '${raw.substring(0, 140)}…' : raw;
+    if (raw.contains('TimeoutException')) {
+      return 'Connection timed out reaching $baseUrl. Please check your internet and tap Retry.';
+    }
+    if (raw.contains('errno = 101') ||
+        raw.contains('Network is unreachable') ||
+        raw.contains('Failed host lookup')) {
+      return 'Network unreachable for $baseUrl ($detail). Please check Wi-Fi / Mobile Data and tap Retry.';
+    }
+    return 'Unable to connect to Recharg servers ($detail). Please check your connection and tap Retry.';
   }
 
   String? _extractError(Map<String, dynamic> json) {

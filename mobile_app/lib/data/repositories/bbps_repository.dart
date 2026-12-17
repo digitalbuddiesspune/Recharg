@@ -62,7 +62,7 @@ class RechargStore extends ChangeNotifier {
 
     if (!metaRes.ok && !billersRes.ok) {
       errorMessage =
-          metaRes.error ?? billersRes.error ?? 'Could not reach api.recharg.co';
+          metaRes.error ?? billersRes.error ?? 'Could not reach data.recharg.co';
     }
 
     hydrated = true;
