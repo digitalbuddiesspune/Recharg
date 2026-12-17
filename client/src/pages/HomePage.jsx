@@ -13,7 +13,6 @@ import {
   Loader2,
   ReceiptText,
   ShieldCheck,
-  Sparkles,
   Zap,
 } from "lucide-react";
 import { portalApi, formatINR, formatRupeesFromPaise } from "../lib/api";
@@ -70,7 +69,7 @@ const QUICK_TABS = [
 const SERVICE_MODULES = [
   {
     title: "Bill Payments",
-    showBMnemonic: true,
+    promoIcon: Zap,
     promoText: "Auto-detect Jio, Airtel, Vi & BSNL plans",
     moreTo: "/recharge?category=Mobile%20Prepaid",
     items: [
@@ -82,6 +81,7 @@ const SERVICE_MODULES = [
   },
   {
     title: "Transit, Cards & OTT",
+    promoIcon: CreditCard,
     promoText: "Pay HDFC cards, FASTag & ZEE5 in 1 click",
     moreTo: "/recharge?category=Credit%20Card",
     items: [
@@ -93,6 +93,7 @@ const SERVICE_MODULES = [
   },
   {
     title: "Utilities & Support",
+    promoIcon: ShieldCheck,
     promoText: "100% B-Assured · Track & raise NPCI tickets",
     moreTo: "/support",
     items: [
@@ -512,26 +513,20 @@ export default function HomePage({ meta }) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {SERVICE_MODULES.map((mod) => (
+            {SERVICE_MODULES.map((mod) => {
+              const PromoIcon = mod.promoIcon;
+              return (
               <div
                 key={mod.title}
                 className="surface-card rounded-[20px] p-5 flex flex-col justify-between gap-5"
               >
                 <div>
                   {/* Crimson-Black Accent Bar + Section Title */}
-                  <div className="flex items-center justify-between gap-2 mb-5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E40000] to-[#111318]" />
-                      <h3 className="text-base font-extrabold text-[#111318] tracking-tight">
-                        {mod.title}
-                      </h3>
-                    </div>
-                    {mod.showBMnemonic && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 shadow-2xs px-3 py-1 text-xs font-extrabold text-[#111318]">
-                        <BMnemonic variant="primary" className="h-6 w-auto" />
-                        Pay Bill
-                      </span>
-                    )}
+                  <div className="flex items-center gap-2.5 mb-5">
+                    <span className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E40000] to-[#111318]" />
+                    <h3 className="text-base font-extrabold text-[#111318] tracking-tight">
+                      {mod.title}
+                    </h3>
                   </div>
 
                   {/* 4-Col Glossy 3D Domed Icon Grid */}
@@ -576,7 +571,9 @@ export default function HomePage({ meta }) {
                   className="group rounded-[14px] bg-[#F1F2F5] hover:bg-[#EAECEF] pl-3.5 pr-1.5 py-1.5 flex items-center justify-between gap-2.5 transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Sparkles className="h-4 w-4 text-[#E40000] shrink-0" aria-hidden="true" />
+                    {PromoIcon && (
+                      <PromoIcon className="h-4 w-4 text-[#E40000] shrink-0" aria-hidden="true" />
+                    )}
                     <span className="text-xs font-semibold text-[#111318] truncate">
                       {mod.promoText}
                     </span>
@@ -587,7 +584,8 @@ export default function HomePage({ meta }) {
                   </span>
                 </Link>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 

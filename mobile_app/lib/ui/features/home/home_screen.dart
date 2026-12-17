@@ -360,34 +360,6 @@ class HomeScreen extends StatelessWidget {
                       // 3. Service Section 1: Stage 1 "B" Mnemonic at Bill Payments entry
                       ServiceSectionCard(
                         title: 'Bill Payments',
-                        titleTrailing: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: RechargColors.line,
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              BMnemonicMark(height: 22),
-                              SizedBox(width: 6),
-                              Text(
-                                'Pay Bill',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: RechargColors.text,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                         promoIcon: Icons.bolt_rounded,
                         promoText: 'Auto-detect Jio, Airtel, Vi & BSNL plans',
                         onMore: () => _openHub(context),
