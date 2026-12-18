@@ -140,59 +140,33 @@ export default function CategoriesPage() {
         </section>
       )}
 
-      {/* All Categories Grid */}
-      <section className="surface-card rounded-[20px] p-5 sm:p-6 bg-white space-y-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E40000] to-[#111318]" />
-            <h2 className="text-base sm:text-lg font-extrabold text-[#111318] tracking-tight">
-              Categories ({filteredCategories.length})
-            </h2>
-          </div>
-          <span className="text-xs font-semibold text-slate-500">
-            {billers.length} live billers available
-          </span>
+      {/* All Categories Grid (4-column circular tiles on mobile matching app) */}
+      <section className="surface-card rounded-[20px] p-4 sm:p-6 bg-white space-y-5">
+        <div className="flex items-center gap-2.5">
+          <span className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E40000] to-[#111318]" />
+          <h2 className="text-base sm:text-lg font-extrabold text-[#111318] tracking-tight">
+            All Bharat Connect Categories ({filteredCategories.length})
+          </h2>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {filteredCategories.map((cat) => {
-            const count = billers.filter(
-              (b) => b.billerCategory === cat.key
-            ).length;
-            const isCrimson =
-              cat.key === "Mobile Prepaid" || cat.key === "Credit Card";
-            return (
-              <Link
-                key={cat.key}
-                to={`/recharge?category=${encodeURIComponent(cat.key)}`}
-                className="group rounded-2xl border border-slate-200 hover:border-[#E40000] bg-white hover:bg-[#FEF2F2]/30 p-4 flex flex-col items-center text-center gap-3 transition-all hover:shadow-sm"
-              >
-                <span
-                  className={`h-14 w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${
-                    isCrimson ? "ink-tile-crimson" : "ink-tile"
-                  }`}
-                >
-                  <CategoryIcon
-                    category={cat.key}
-                    className="h-6 w-6 relative z-10"
-                  />
-                </span>
-                <div className="space-y-0.5">
-                  <p className="text-sm font-bold text-[#111318] group-hover:text-[#E40000] transition-colors">
-                    {cat.label}
-                  </p>
-                  <p className="text-xs text-slate-500 line-clamp-1">
-                    {cat.shortDesc}
-                  </p>
-                  {count > 0 && (
-                    <p className="text-[11px] font-semibold text-slate-400 pt-0.5">
-                      {count} biller{count === 1 ? "" : "s"}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-6 gap-x-1.5 gap-y-4 sm:gap-4">
+          {filteredCategories.map((cat) => (
+            <Link
+              key={cat.key}
+              to={`/recharge?category=${encodeURIComponent(cat.key)}`}
+              className="group rounded-2xl p-1 sm:p-2.5 hover:bg-[#FEF2F2]/60 flex flex-col items-center text-center gap-1.5 sm:gap-2 transition-colors min-w-0"
+            >
+              <span className="h-12 w-12 sm:h-14 sm:w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ink-tile">
+                <CategoryIcon
+                  category={cat.key}
+                  className="h-5 w-5 sm:h-6 sm:w-6 relative z-10"
+                />
+              </span>
+              <p className="text-[11px] sm:text-xs font-semibold text-[#111318] group-hover:text-[#E40000] leading-tight transition-colors break-words w-full">
+                {cat.label}
+              </p>
+            </Link>
+          ))}
         </div>
       </section>
     </div>

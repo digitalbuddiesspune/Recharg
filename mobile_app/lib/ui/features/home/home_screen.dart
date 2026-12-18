@@ -310,10 +310,18 @@ class HomeScreen extends StatelessWidget {
                                 return Wrap(
                                   spacing: spacing,
                                   runSpacing: 14,
-                                  children: kServiceCategories.take(4).map((cat) {
-                                    final isCrimson =
-                                        cat.key == 'Mobile Prepaid' ||
-                                        cat.key == 'Credit Card';
+                                  children: const [
+                                    'Mobile Prepaid',
+                                    'Electricity',
+                                    'Fastag',
+                                    'Credit Card',
+                                  ]
+                                      .map(
+                                        (key) => kServiceCategories.firstWhere(
+                                          (c) => c.key == key,
+                                        ),
+                                      )
+                                      .map((cat) {
                                     return SizedBox(
                                       width: tileWidth,
                                       child: GestureDetector(
@@ -329,7 +337,6 @@ class HomeScreen extends StatelessWidget {
                                               icon: cat.icon,
                                               size: 52,
                                               iconSize: 22,
-                                              accentCrimson: isCrimson,
                                             ),
                                             const SizedBox(height: 8),
                                             Text(

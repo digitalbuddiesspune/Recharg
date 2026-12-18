@@ -265,19 +265,6 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                   const SizedBox(height: 14),
                 ],
 
-                // Suggested for you card
-                _HubSectionCard(
-                  title: 'Suggested for you',
-                  showDot: true,
-                  categories: const [
-                    'Mobile Prepaid',
-                    'Electricity',
-                    'Fastag',
-                    'Credit Card',
-                  ],
-                  onSelect: _openFlow,
-                ),
-
                 // All 30 Bharat Connect categories in exact mandated list
                 _HubSectionCard(
                   title: 'All Bharat Connect Categories (30)',
@@ -334,13 +321,11 @@ class _HubSectionCard extends StatelessWidget {
     required this.title,
     required this.categories,
     required this.onSelect,
-    this.showDot = false,
   });
 
   final String title;
   final List<String> categories;
   final ValueChanged<String> onSelect;
-  final bool showDot;
 
   @override
   Widget build(BuildContext context) {
@@ -364,28 +349,13 @@ class _HubSectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              if (showDot) ...[
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: RechargColors.crimson,
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: RechargColors.text,
-                ),
-              ),
-            ],
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: RechargColors.text,
+            ),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -402,9 +372,6 @@ class _HubSectionCard extends StatelessWidget {
                         icon: cat.icon,
                         size: 52,
                         iconSize: 22,
-                        accentCrimson:
-                            cat.key == 'Mobile Prepaid' ||
-                            cat.key == 'Credit Card',
                       ),
                       const SizedBox(height: 7),
                       Text(

@@ -544,22 +544,16 @@ export default function HomePage({ meta }) {
               </div>
 
               <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
-                {["Mobile Prepaid", "DTH", "Electricity", "LPG Gas"]
+                {["Mobile Prepaid", "Electricity", "Fastag", "Credit Card"]
                   .map((key) => SERVICE_CATEGORIES.find((c) => c.key === key))
                   .filter(Boolean)
-                  .map((cat) => {
-                  const isCrimson = cat.key === "Mobile Prepaid" || cat.key === "Credit Card";
-                  return (
+                  .map((cat) => (
                     <Link
                       key={cat.key}
                       to={`/recharge?category=${encodeURIComponent(cat.key)}`}
                       className="group rounded-2xl p-1 sm:p-2.5 flex flex-col items-center text-center gap-1.5 sm:gap-2 hover:bg-[#FEF2F2]/60 transition-colors min-w-0"
                     >
-                      <span
-                        className={`h-11 w-11 sm:h-14 sm:w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${
-                          isCrimson ? "ink-tile-crimson" : "ink-tile"
-                        }`}
-                      >
+                      <span className="h-11 w-11 sm:h-14 sm:w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ink-tile">
                         <CategoryIcon category={cat.key} className="h-5 w-5 relative z-10" />
                       </span>
                       <div className="min-w-0 w-full">
@@ -568,8 +562,7 @@ export default function HomePage({ meta }) {
                         </p>
                       </div>
                     </Link>
-                  );
-                })}
+                  ))}
               </div>
             </div>
 
