@@ -42,6 +42,7 @@ class _SupportScreenState extends State<SupportScreen> {
   // 'TXN_ID' (B-Connect Transaction Id) OR 'MOBILE_DATE' (Mobile No + Date Range)
   String _refMode = 'TXN_ID';
   late String _disposition;
+  bool _dispDropdownOpen = false;
 
   bool _submitting = false;
   bool _tracking = false;
@@ -555,7 +556,7 @@ class _SupportScreenState extends State<SupportScreen> {
 
                       const SizedBox(height: 14),
 
-                      // Field 3: Complaint Disposition Dropdown (all 8 official dispositions, multi-line)
+                      // Field 3: Complaint Disposition Dropdown (inline expandable below heading so header/field stays visible)
                       const Text(
                         '3. Complaint Disposition *',
                         style: TextStyle(
@@ -565,81 +566,158 @@ class _SupportScreenState extends State<SupportScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      DropdownButtonFormField<String>(
-                        initialValue: _dispositions.contains(_disposition)
-                            ? _disposition
-                            : _dispositions.first,
-                        isExpanded: true,
-                        itemHeight: null,
-                        menuMaxHeight: 480,
-                        icon: const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 22,
-                          color: RechargColors.crimson,
-                        ),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: RechargColors.line,
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: RechargColors.line,
-                            ),
-                          ),
-                        ),
-                        selectedItemBuilder: (context) => _dispositions
-                            .map(
-                              (item) => Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  item,
-                                  softWrap: true,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w600,
-                                    color: RechargColors.text,
-                                  ),
+                      Builder(
+                        builder: (context) {
+                          final currentVal = _dispositions.contains(_disposition)
+                              ? _disposition
+                              : _dispositions.first;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => setState(
+                                  () => _dispDropdownOpen = !_dispDropdownOpen,
                                 ),
-                              ),
-                            )
-                            .toList(),
-                        items: _dispositions
-                            .map(
-                              (item) => DropdownMenuItem<String>(
-                                value: item,
-                                child: Padding(
+                                child: Container(
+                                  width: double.infinity,
                                   padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
+                                    horizontal: 12,
+                                    vertical: 12,
                                   ),
-                                  child: Text(
-                                    item,
-                                    softWrap: true,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w600,
-                                      color: RechargColors.text,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: _dispDropdownOpen
+                                          ? RechargColors.crimson
+                                          : RechargColors.line,
+                                      width: _dispDropdownOpen ? 1.4 : 1,
                                     ),
                                   ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          currentVal,
+                                          softWrap: true,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            height: 1.4,
+                                            fontWeight: FontWeight.w600,
+                                            color: RechargColors.text,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Icon(
+                                        _dispDropdownOpen
+                                            ? Icons.keyboard_arrow_up_rounded
+                                            : Icons.keyboard_arrow_down_rounded,
+                                        size: 22,
+                                        color: RechargColors.crimson,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _disposition = value);
-                          }
+                              if (_dispDropdownOpen) ...[
+                                const SizedBox(height: 6),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: RechargColors.line,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: RechargColors.ink.withValues(
+                                          alpha: 0.08,
+                                        ),
+                                        blurRadius: 14,
+                                        offset: const Offset(0, 6),
+                                      ),
+                                    ],
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Column(
+                                    children: [
+                                      for (
+                                        var i = 0;
+                                        i < _dispositions.length;
+                                        i++
+                                      ) ...[
+                                        if (i > 0)
+                                          const Divider(
+                                            height: 1,
+                                            color: RechargColors.line,
+                                          ),
+                                        InkWell(
+                                          onTap: () {
+                                            setState(() {
+                                              _disposition = _dispositions[i];
+                                              _dispDropdownOpen = false;
+                                            });
+                                          },
+                                          child: Container(
+                                            width: double.infinity,
+                                            color:
+                                                _dispositions[i] == currentVal
+                                                ? RechargColors.crimsonTint
+                                                : Colors.white,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 11,
+                                            ),
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    _dispositions[i],
+                                                    softWrap: true,
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      height: 1.4,
+                                                      fontWeight:
+                                                          _dispositions[i] ==
+                                                              currentVal
+                                                          ? FontWeight.w800
+                                                          : FontWeight.w600,
+                                                      color:
+                                                          _dispositions[i] ==
+                                                              currentVal
+                                                          ? RechargColors
+                                                                .crimson
+                                                          : RechargColors.text,
+                                                    ),
+                                                  ),
+                                                ),
+                                                if (_dispositions[i] ==
+                                                    currentVal) ...[
+                                                  const SizedBox(width: 8),
+                                                  const Icon(
+                                                    Icons.check_rounded,
+                                                    size: 18,
+                                                    color:
+                                                        RechargColors.crimson,
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          );
                         },
                       ),
 
