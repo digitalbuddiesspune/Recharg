@@ -249,51 +249,51 @@ export default function SupportPage({ meta }) {
       {/* Header Hero with SINGLE Bharat Connect Logo at Top-Right */}
       <div className="surface-card rounded-[22px] overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-[#111318] via-[#E40000] to-[#111318]" />
-        <div className="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E40000]">
-              24×7 BHARAT CONNECT CARE
-            </p>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111318]">
-              {activeTab === "register"
-                ? "Complaint Registration"
-                : "Complaint Tracking"}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-lg">
-              {activeTab === "register"
-                ? "Register a Transaction complaint using B-Connect Transaction ID or Mobile Number & Date Range."
-                : "Track your Transaction complaint status using Complaint ID only."}
-            </p>
-            <div className="pt-2 inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
-              <button
-                type="button"
-                onClick={() => setActiveTab("register")}
-                className={`rounded-lg px-3.5 py-1.5 font-bold transition-colors ${
-                  activeTab === "register"
-                    ? "bg-[#111318] text-white shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Complaint Registration
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("track")}
-                className={`rounded-lg px-3.5 py-1.5 font-bold transition-colors ${
-                  activeTab === "track"
-                    ? "bg-[#111318] text-white shadow-2xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                Complaint Tracking
-              </button>
+        <div className="p-5 sm:p-6 bg-white space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E40000]">
+                24×7 BHARAT CONNECT CARE
+              </p>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111318]">
+                {activeTab === "register"
+                  ? "Complaint Registration"
+                  : "Complaint Tracking"}
+              </h1>
             </div>
-          </div>
-          <div className="flex flex-col items-end shrink-0 self-end sm:self-start">
             <BharatConnectLogo
               variant="primary"
-              className="h-10 sm:h-12 w-auto"
+              className="h-9 sm:h-12 w-auto shrink-0"
             />
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 max-w-lg">
+            {activeTab === "register"
+              ? "Register a Transaction complaint using B-Connect Transaction ID or Mobile Number & Date Range."
+              : "Track your Transaction complaint status using Complaint ID only."}
+          </p>
+          <div className="pt-1 inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab("register")}
+              className={`rounded-lg px-3.5 py-1.5 font-bold transition-colors ${
+                activeTab === "register"
+                  ? "bg-[#111318] text-white shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Complaint Registration
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("track")}
+              className={`rounded-lg px-3.5 py-1.5 font-bold transition-colors ${
+                activeTab === "track"
+                  ? "bg-[#111318] text-white shadow-2xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Complaint Tracking
+            </button>
           </div>
         </div>
       </div>
