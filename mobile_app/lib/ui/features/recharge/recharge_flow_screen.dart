@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../data/models/bbps_models.dart';
@@ -84,6 +85,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
   bool _loadingValidate = false;
   bool _loadingPay = false;
   String? _errorMsg;
+  Timer? _splashTimer;
 
   bool get _isMobilePrepaid => _category == 'Mobile Prepaid';
 
@@ -118,6 +120,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
 
   @override
   void dispose() {
+    _splashTimer?.cancel();
     _mobileCtrl.dispose();
     _amountCtrl.dispose();
     _payerAcctCtrl.dispose();
@@ -515,6 +518,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     // Stage 3: Play Bharat Connect MOGO sonic branding at the exact moment B Assured appears
     playBharatConnectMogoSound();
 
+    _splashTimer?.cancel();
     setState(() {
       _receipt = {
         ...?res.data,
@@ -538,17 +542,21 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
         'submittedInputParams': _buildInputParams(),
         'paidAt': formatShortDateTime(DateTime.now()),
       };
-      _flowStep = 'success';
+      _flowStep = 'success_splash';
     });
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_receiptScrollCtrl.hasClients) {
-        _receiptScrollCtrl.animateTo(
-          0,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
-        );
-      }
+    _splashTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      setState(() => _flowStep = 'success');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_receiptScrollCtrl.hasClients) {
+          _receiptScrollCtrl.animateTo(
+            0,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
     });
 
     widget.store.refreshAll();
@@ -556,6 +564,9 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_receipt != null && _flowStep == 'success_splash') {
+      return _buildPaymentSuccessSplashScreen();
+    }
     if (_receipt != null && _flowStep == 'success') {
       return _buildPaymentSuccessScreen();
     }
@@ -2243,6 +2254,90 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
           child: Divider(height: 1, color: RechargColors.line),
         ),
       ],
+    );
+  }
+
+  /// Stage 3 Post-Payment Confirmation: 3-second screen with larger B Assured logo before details
+  Widget _buildPaymentSuccessSplashScreen() {
+    final r = _receipt!;
+    final billerId = (r['billerId'] ?? '').toString();
+    final billerName = (r['billerName'] ?? '').toString();
+    final billerCategory = (r['billerCategory'] ?? '').toString();
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: RechargColors.line),
+            ),
+            child: Column(
+              children: [
+                _buildStage3CardHeader(
+                  billerId: billerId,
+                  billerName: billerName,
+                  billerCategory: billerCategory,
+                ),
+                const Text(
+                  'CONFIRMATION PAGE',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: RechargColors.text,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  width: 112,
+                  height: 112,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                    border: Border.all(
+                      color: const Color(0xFF00AA00),
+                      width: 5,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 58,
+                    color: Color(0xFF00AA00),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF26727),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'PAYMENT SUCCESSFUL',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

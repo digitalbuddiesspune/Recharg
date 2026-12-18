@@ -539,12 +539,21 @@ export default function RechargePage({ onRefreshMeta }) {
       txnStatus: "SUCCESS",
       paidAt: new Date().toLocaleString("en-IN"),
     });
-    setFlowStep("success");
+    setFlowStep("success_splash");
     portalApi.listTransactions(12).then((tRes) => {
       if (tRes.ok) setRecentTxns(tRes.data.transactions || []);
     });
     onRefreshMeta?.();
   }
+
+  // Transition from 3-second Post-Payment Confirmation screen to full payment details
+  useEffect(() => {
+    if (flowStep !== "success_splash") return undefined;
+    const timer = setTimeout(() => {
+      setFlowStep("success");
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [flowStep]);
 
   // Smoothly scroll to top whenever screen step changes (c -> d -> e -> f)
   useEffect(() => {
@@ -759,6 +768,39 @@ export default function RechargePage({ onRefreshMeta }) {
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Stage 3 Post-Payment Confirmation screen (3-second Confirmation Page with larger B Assured logo)
+  if (receipt && flowStep === "success_splash") {
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-24 py-6">
+        <div className="max-w-xl mx-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm min-h-[420px] flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <OperatorLogo billerId={receipt.billerId} name={receipt.billerName} size="sm" />
+              <span className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                {receipt.billerName}
+              </span>
+            </div>
+            <BAssuredLogo variant="primary" className="h-16 w-auto shrink-0" />
+          </div>
+
+          <div className="py-8 flex flex-col items-center justify-center text-center gap-6">
+            <p className="text-xs font-bold tracking-widest uppercase text-slate-800">
+              CONFIRMATION PAGE
+            </p>
+            <span className="h-28 w-28 rounded-full border-[5px] border-[#00AA00] bg-white flex items-center justify-center">
+              <CheckCircle2 className="h-14 w-14 text-[#00AA00]" strokeWidth={2.5} />
+            </span>
+            <div className="rounded-full bg-[#F26727] px-7 py-2.5 text-sm sm:text-base font-black tracking-wide text-white uppercase">
+              PAYMENT SUCCESSFUL
+            </div>
+          </div>
+
+          <div className="h-2" />
         </div>
       </div>
     );

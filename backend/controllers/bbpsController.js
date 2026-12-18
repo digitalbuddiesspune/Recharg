@@ -41,6 +41,11 @@ import {
   lookupOperatorExternal,
   detectOperatorFallback,
 } from "../utility/operatorLookup.js";
+import {
+  sendPaymentSuccessSms,
+  sendComplaintRegisteredSms,
+  sendTxnOtpSms,
+} from "../utility/fast2smsService.js";
 
 // Track MDM call count in memory (Page 11: max 15 MDM calls / 24h)
 let mdmCallsWindow = { date: new Date().toISOString().slice(0, 10), count: 0 };
@@ -655,9 +660,31 @@ export async function payBill(req, res) {
       existingRequestId: suppliedRequestId || null,
     });
 
+    const finalCustConvFee = ccf1Paise > 0 ? ccf1Paise : Number(amountInfo.custConvFee || 0);
+    const consumerNo =
+      inputParams.find((p) => String(p?.paramValue || "").trim())?.paramValue ||
+      customerInfo.customerMobile;
+    const totalPaidPaise = amountPaise + finalCustConvFee;
+
     if (result.live) {
+      let sms = null;
+      if (result.data?.responseCode === "000" && result.data?.txnStatus !== "AWAITED") {
+        const liveTxnRef =
+          result.data?.txnRefId ||
+          result.data?.txnReferenceId ||
+          result.envelope.requestId;
+        sms = await sendPaymentSuccessSms({
+          mobile: customerInfo.customerMobile,
+          amountPaise: totalPaidPaise,
+          billerName: biller?.billerName || billerId,
+          consumerNo,
+          txnRefId: liveTxnRef,
+          paymentChannel: initChannel,
+        });
+      }
       return res.json({
         ...result.data,
+        ...(sms ? { sms } : {}),
         meta: { mode: "live", requestId: result.envelope.requestId, endpoint: result.envelope.url },
       });
     }
@@ -666,7 +693,6 @@ export async function payBill(req, res) {
     const approvalRefNumber = String(Math.floor(10000000 + Math.random() * 90000000));
     const txnStatus = simulateAwaited ? "AWAITED" : "SUCCESS";
     const responseReason = simulateAwaited ? "AWAITED" : "Successful";
-    const finalCustConvFee = ccf1Paise > 0 ? ccf1Paise : Number(amountInfo.custConvFee || 0);
 
     const savedTxn = await Transaction.findOneAndUpdate(
       { requestId: result.envelope.requestId, txnStatus: "FETCHED" },
@@ -727,6 +753,19 @@ export async function payBill(req, res) {
       remarks: `Bill Pay: ${biller?.billerAliasName || billerId} (${paymentMode})`,
     });
 
+    // Send NPCI Payment Successful SMS via Fast2SMS when txn is SUCCESS
+    const sms =
+      txnStatus === "SUCCESS"
+        ? await sendPaymentSuccessSms({
+            mobile: customerInfo.customerMobile,
+            amountPaise: totalPaidPaise,
+            billerName: biller?.billerName || billerId,
+            consumerNo,
+            txnRefId,
+            paymentChannel: initChannel,
+          })
+        : null;
+
     res.json({
       responseCode: "000",
       responseReason,
@@ -744,6 +783,7 @@ export async function payBill(req, res) {
       respCustomerName: savedTxn.billerResponse?.customerName || remitterInfo.remitterName,
       respDueDate: savedTxn.billerResponse?.dueDate || "NA",
       inputParams: requestPayload.inputParams,
+      ...(sms ? { sms } : {}),
       meta: {
         mode: "sandbox",
         endpoint: result.envelope.url,
@@ -788,12 +828,16 @@ export async function sendTxnSearchOtp(req, res) {
     TXN_SEARCH_OTP_STORE.set(mobile, { otp, expiresAt });
 
     const cfg = getBbpsConfig();
+    const sms = await sendTxnOtpSms({ mobile, otp });
     res.json({
       ok: true,
       mobile,
       expiresInSeconds: 300,
-      message: `OTP generated for ${mobile}.`,
-      ...(cfg.mode !== "live" ? { demoOtp: otp } : {}),
+      message: sms.sent
+        ? `OTP sent via SMS to ${mobile}.`
+        : `OTP generated for ${mobile}.`,
+      sms,
+      ...(cfg.mode !== "live" && !sms.sent ? { demoOtp: otp } : {}),
     });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
@@ -1050,6 +1094,15 @@ export async function registerComplaint(req, res) {
       complaintDisposition: complaintDisposition.trim(),
     };
 
+    let notifyMobile = validateMobile(cleanMobile) ? cleanMobile : "";
+    if (!notifyMobile && resolvedTxnRefId) {
+      const txnForSms = await Transaction.findOne({ txnRefId: resolvedTxnRefId }).lean();
+      const candidate = String(txnForSms?.customerInfo?.customerMobile || "").trim();
+      if (validateMobile(candidate)) {
+        notifyMobile = candidate;
+      }
+    }
+
     const result = await sendBbpsRequest({
       endpointPath: BBPS_ENDPOINTS.complaintRegister.json,
       payload: requestPayload,
@@ -1057,8 +1110,21 @@ export async function registerComplaint(req, res) {
     });
 
     if (result.live) {
+      const liveComplaintId = result.data?.complaintId || "";
+      const isOk =
+        result.data?.responseCode === "000" ||
+        result.data?.complaintResponseCode === "000";
+      const sms =
+        isOk && notifyMobile && liveComplaintId
+          ? await sendComplaintRegisteredSms({
+              mobile: notifyMobile,
+              txnRefId: resolvedTxnRefId,
+              complaintId: liveComplaintId,
+            })
+          : null;
       return res.json({
         ...result.data,
+        ...(sms ? { sms } : {}),
         meta: { mode: "live", ver: "2.0", requestId: result.envelope.requestId, endpoint: result.envelope.url },
       });
     }
@@ -1068,7 +1134,7 @@ export async function registerComplaint(req, res) {
       complaintId,
       requestId: result.envelope.requestId,
       txnRefId: resolvedTxnRefId,
-      mobileNo: cleanMobile,
+      mobileNo: cleanMobile || notifyMobile,
       fromDate: cleanFromDate,
       toDate: cleanToDate,
       complaintType,
@@ -1084,6 +1150,14 @@ export async function registerComplaint(req, res) {
       mode: "sandbox",
     });
 
+    const sms = notifyMobile
+      ? await sendComplaintRegisteredSms({
+          mobile: notifyMobile,
+          txnRefId: resolvedTxnRefId,
+          complaintId: saved.complaintId,
+        })
+      : null;
+
     res.json({
       responseCode: "000",
       responseReason: "SUCCESS",
@@ -1096,6 +1170,7 @@ export async function registerComplaint(req, res) {
       toDate: saved.toDate,
       complaintDesc: saved.complaintDesc,
       complaintDisposition: saved.complaintDisposition,
+      ...(sms ? { sms } : {}),
       meta: {
         mode: "sandbox",
         ver: "2.0",
