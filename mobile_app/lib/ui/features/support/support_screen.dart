@@ -94,110 +94,6 @@ class _SupportScreenState extends State<SupportScreen> {
     super.dispose();
   }
 
-  Future<void> _openDispositionPicker() async {
-    final items = _dispositions;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: RechargColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: RechargColors.surface3,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Select Complaint Disposition',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: RechargColors.text,
-                ),
-              ),
-              const SizedBox(height: 10),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(ctx).size.height * 0.58,
-                ),
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) =>
-                      const Divider(height: 1, color: RechargColors.line),
-                  itemBuilder: (ctx, idx) {
-                    final item = items[idx];
-                    final selected = item == _disposition;
-                    return InkWell(
-                      onTap: () {
-                        setState(() => _disposition = item);
-                        Navigator.pop(ctx);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? RechargColors.crimsonTint
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                item,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  height: 1.4,
-                                  fontWeight: selected
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
-                                  color: selected
-                                      ? RechargColors.crimson
-                                      : RechargColors.text,
-                                ),
-                              ),
-                            ),
-                            if (selected) ...[
-                              const SizedBox(width: 8),
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                size: 18,
-                                color: RechargColors.crimson,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _pickDate(TextEditingController ctrl) async {
     final initial = DateTime.tryParse(ctrl.text.trim()) ?? DateTime.now();
     final picked = await showDatePicker(
@@ -659,7 +555,7 @@ class _SupportScreenState extends State<SupportScreen> {
 
                       const SizedBox(height: 14),
 
-                      // Field 3: Complaint Disposition Picker (full multi-line display, zero cropping)
+                      // Field 3: Complaint Disposition Dropdown (all 8 official dispositions, multi-line)
                       const Text(
                         '3. Complaint Disposition *',
                         style: TextStyle(
@@ -669,43 +565,82 @@ class _SupportScreenState extends State<SupportScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      InkWell(
-                        onTap: _openDispositionPicker,
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
+                      DropdownButtonFormField<String>(
+                        initialValue: _dispositions.contains(_disposition)
+                            ? _disposition
+                            : _dispositions.first,
+                        isExpanded: true,
+                        itemHeight: null,
+                        menuMaxHeight: 480,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 22,
+                          color: RechargColors.crimson,
+                        ),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
-                            vertical: 12,
+                            vertical: 10,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
+                          border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: RechargColors.line),
+                            borderSide: const BorderSide(
+                              color: RechargColors.line,
+                            ),
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: RechargColors.line,
+                            ),
+                          ),
+                        ),
+                        selectedItemBuilder: (context) => _dispositions
+                            .map(
+                              (item) => Align(
+                                alignment: Alignment.centerLeft,
                                 child: Text(
-                                  _disposition,
+                                  item,
+                                  softWrap: true,
                                   style: const TextStyle(
                                     fontSize: 13,
-                                    height: 1.4,
+                                    height: 1.35,
                                     fontWeight: FontWeight.w600,
                                     color: RechargColors.text,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: 22,
-                                color: RechargColors.crimson,
+                            )
+                            .toList(),
+                        items: _dispositions
+                            .map(
+                              (item) => DropdownMenuItem<String>(
+                                value: item,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 8,
+                                  ),
+                                  child: Text(
+                                    item,
+                                    softWrap: true,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w600,
+                                      color: RechargColors.text,
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ],
-                          ),
-                        ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _disposition = value);
+                          }
+                        },
                       ),
 
                       const SizedBox(height: 12),

@@ -211,13 +211,13 @@ export default function PortalLayout({ meta }) {
               </NavLink>
 
               {payBillsMenuOpen && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full pt-1 w-[460px] z-50">
+                <div className="absolute left-1/2 -translate-x-1/2 top-full pt-1 w-[640px] z-50">
                   <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
                     <div className="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-slate-100">
                       <div className="flex items-center gap-1.5">
                         <BMnemonic className="h-6 w-auto -mx-0.5" />
                         <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                          All Bill Payment Categories
+                          All {SERVICE_CATEGORIES.length} Bill Payment Categories
                         </span>
                       </div>
                       <Link
@@ -228,7 +228,7 @@ export default function PortalLayout({ meta }) {
                         View All
                       </Link>
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-3 gap-1.5 max-h-[65vh] overflow-y-auto pr-1">
                       {SERVICE_CATEGORIES.map((cat) => (
                         <Link
                           key={cat.key}

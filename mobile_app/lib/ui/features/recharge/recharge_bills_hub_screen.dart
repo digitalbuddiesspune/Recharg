@@ -278,34 +278,10 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                   onSelect: _openFlow,
                 ),
 
+                // All 30 Bharat Connect categories in exact mandated list
                 _HubSectionCard(
-                  title: 'Telecom & Entertainment',
-                  categories: const [
-                    'Mobile Prepaid',
-                    'DTH',
-                    'Subscription',
-                  ],
-                  onSelect: _openFlow,
-                ),
-
-                _HubSectionCard(
-                  title: 'Utilities & Smart Meters',
-                  categories: const [
-                    'Electricity',
-                    'LPG Gas',
-                    'Prepaid Meter',
-                  ],
-                  onSelect: _openFlow,
-                ),
-
-                _HubSectionCard(
-                  title: 'Transit, Cards & Pension',
-                  categories: const [
-                    'Fastag',
-                    'NCMC Recharge',
-                    'Credit Card',
-                    'National Pension System',
-                  ],
+                  title: 'All Bharat Connect Categories (30)',
+                  categories: kServiceCategories.map((c) => c.key).toList(),
                   onSelect: _openFlow,
                 ),
 
@@ -432,11 +408,12 @@ class _HubSectionCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 7),
                       Text(
-                        cat.shortLabel,
+                        cat.label,
                         textAlign: TextAlign.center,
-                        maxLines: 2,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w600,
                           color: RechargColors.textDim,
                           height: 1.25,

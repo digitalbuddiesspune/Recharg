@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 import { portalApi, SERVICE_CATEGORIES } from "../lib/api";
 import CategoryIcon from "../components/CategoryIcon";
 import OperatorLogo from "../components/OperatorLogo";
@@ -48,44 +48,36 @@ export default function CategoriesPage() {
       {/* Header Card with SINGLE Bharat Connect Logo at Top-Right */}
       <div className="surface-card rounded-[22px] overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-[#111318] via-[#E40000] to-[#111318]" />
-        <div className="p-5 sm:p-6 bg-white space-y-4">
+        <div className="p-5 sm:p-6 bg-white space-y-2.5">
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1.5">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#E40000] transition-colors"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Back to Home
-              </Link>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111318]">
-                  All Bill Payment Categories
-                </h1>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (searchOpen) {
-                      setSearchOpen(false);
-                      setQuery("");
-                    } else {
-                      setSearchOpen(true);
-                    }
-                  }}
-                  aria-label={searchOpen ? "Close category search" : "Search categories or billers"}
-                  className="h-9 w-9 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#FEF2F2] hover:text-[#E40000] text-slate-700 inline-flex items-center justify-center transition-colors shrink-0"
-                >
-                  {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
-                </button>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-600">
-                Choose a Bharat Connect category below to fetch and pay your bill.
-              </p>
-            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111318] pt-1">
+              All Bill Payment Categories
+            </h1>
             <BharatConnectLogo
               variant="primary"
               className="h-10 sm:h-12 w-auto shrink-0"
             />
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm text-slate-600">
+              Choose a Bharat Connect category below to fetch and pay your bill.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                if (searchOpen) {
+                  setSearchOpen(false);
+                  setQuery("");
+                } else {
+                  setSearchOpen(true);
+                }
+              }}
+              aria-label={searchOpen ? "Close category search" : "Search categories or billers"}
+              className="h-9 w-9 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#FEF2F2] hover:text-[#E40000] text-slate-700 inline-flex items-center justify-center transition-colors shrink-0"
+            >
+              {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+            </button>
           </div>
 
           {searchOpen && (

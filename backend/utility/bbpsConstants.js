@@ -203,6 +203,15 @@ export const CMS_COOLING_PERIODS = {
   Donation: 24,
   "Metro Recharge": 24,
   "LPG Gas": 24,
+  "Agent Collection": 24,
+  "Clubs and Associations": 24,
+  eChallan: 24,
+  "EV Recharge": 0,
+  "Fleet Card Recharge": 0,
+  Forex: 24,
+  "Municipal Taxes": 24,
+  "Prepaid Meter": 0,
+  "National Pension System": 24,
 };
 
 // Page 61: Bill Validation Error Codes

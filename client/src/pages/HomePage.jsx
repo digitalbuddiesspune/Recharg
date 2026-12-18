@@ -544,7 +544,10 @@ export default function HomePage({ meta }) {
               </div>
 
               <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
-                {SERVICE_CATEGORIES.slice(0, 4).map((cat) => {
+                {["Mobile Prepaid", "DTH", "Electricity", "LPG Gas"]
+                  .map((key) => SERVICE_CATEGORIES.find((c) => c.key === key))
+                  .filter(Boolean)
+                  .map((cat) => {
                   const isCrimson = cat.key === "Mobile Prepaid" || cat.key === "Credit Card";
                   return (
                     <Link
@@ -577,7 +580,7 @@ export default function HomePage({ meta }) {
               <div className="flex items-center gap-2 min-w-0">
                 <Zap className="h-4 w-4 text-[#E40000] shrink-0" aria-hidden="true" />
                 <span className="text-xs font-semibold text-[#111318] truncate">
-                  Explore all 10 Bharat Connect bill categories
+                  Explore all {SERVICE_CATEGORIES.length} Bharat Connect bill categories
                 </span>
               </div>
               <span className="shrink-0 inline-flex items-center gap-0.5 rounded-[10px] bg-[#111318] group-hover:bg-[#E40000] text-white px-3 py-1.5 text-xs font-extrabold transition-colors">

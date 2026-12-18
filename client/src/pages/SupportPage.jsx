@@ -482,7 +482,7 @@ export default function SupportPage({ meta }) {
                   <ul
                     role="listbox"
                     aria-label="Complaint Dispositions"
-                    className="absolute left-0 right-0 z-30 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl divide-y divide-slate-100"
+                    className="absolute left-0 right-0 z-30 mt-1.5 max-h-[520px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl divide-y divide-slate-100"
                   >
                     {dispositionList.map((name) => {
                       const active = disposition === name;
