@@ -7,7 +7,6 @@ import {
   Phone,
   Zap,
 } from "lucide-react";
-import { BharatConnectLogo } from "./BharatConnectMarks";
 
 const SERVICE_LINKS = [
   { label: "Mobile Prepaid", to: "/recharge?category=Mobile%20Prepaid" },
@@ -161,10 +160,8 @@ export default function PortalFooter() {
               Grievance
             </Link>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-3.5 py-1.5 shadow-sm">
-              <BharatConnectLogo variant="primary" className="h-7 w-auto" />
-            </span>
+          <div className="flex flex-wrap items-center gap-3 text-white/60">
+            <span>Powered by Recharg · Dramivo Private Limited</span>
           </div>
         </div>
       </div>

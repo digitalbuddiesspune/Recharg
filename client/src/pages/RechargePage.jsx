@@ -16,12 +16,17 @@ import {
   ReceiptText,
   ChevronRight,
   Volume2,
+  ArrowLeft,
+  MessageSquareText,
+  X,
+  Download,
 } from "lucide-react";
 import {
   portalApi,
   SERVICE_CATEGORIES,
   formatRupeesFromPaise,
 } from "../lib/api";
+import { downloadBAssuredReceipt } from "../lib/downloadReceipt";
 import CategoryIcon, { CATEGORY_ICON_STYLES } from "../components/CategoryIcon";
 import OperatorLogo from "../components/OperatorLogo";
 import {
@@ -90,6 +95,11 @@ export default function RechargePage({ onRefreshMeta }) {
   const [loadingValidate, setLoadingValidate] = useState(false);
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [loadingPay, setLoadingPay] = useState(false);
+
+  // Ordered NPCI flow steps: fetch (c) -> confirm (d) -> success (e) -> receipt (f) + SMS (j)
+  const [flowStep, setFlowStep] = useState("fetch");
+  const [selectedAmountOption, setSelectedAmountOption] = useState("FULL");
+  const [showSmsModal, setShowSmsModal] = useState(false);
 
   // Mobile operator auto-detection state
   const [detectingOperator, setDetectingOperator] = useState(false);
@@ -200,6 +210,8 @@ export default function RechargePage({ onRefreshMeta }) {
     setFetchedBill(null);
     setValidationState(null);
     setReceipt(null);
+    setFlowStep("fetch");
+    setSelectedAmountOption("FULL");
     setErrorMsg("");
     setPlanTab("ALL");
     setPlanSearch("");
@@ -361,6 +373,7 @@ export default function RechargePage({ onRefreshMeta }) {
     }
 
     setFetchedBill(res.data);
+    setSelectedAmountOption("FULL");
     if (res.data.billerResponse?.customerName) {
       setCustomerName(res.data.billerResponse.customerName);
     }
@@ -403,8 +416,24 @@ export default function RechargePage({ onRefreshMeta }) {
     }
   }
 
-  async function handlePay(e) {
+  function handleProceedToConfirm(e) {
     e.preventDefault();
+    if (!selectedBiller) return;
+    setErrorMsg("");
+    const amtNum = Number(amountRupees);
+    if (!Number.isFinite(amtNum) || amtNum <= 0) {
+      setErrorMsg("Please enter a valid recharge/bill amount or select a plan.");
+      return;
+    }
+    if (isFetchMandatory && !fetchedBill) {
+      setErrorMsg("Please fetch your bill before proceeding to confirmation.");
+      return;
+    }
+    setFlowStep("confirm");
+  }
+
+  async function handlePay(e) {
+    if (e) e.preventDefault();
     if (!selectedBiller) return;
     setErrorMsg("");
 
@@ -496,35 +525,351 @@ export default function RechargePage({ onRefreshMeta }) {
         fetchedBill?.billerResponse?.billNumber || res.data.respBillNumber || "—",
       billDate:
         fetchedBill?.billerResponse?.billDate || res.data.respBillDate || "—",
+      billPeriod:
+        fetchedBill?.billerResponse?.billPeriod || res.data.respBillPeriod || "—",
       dueDate:
         fetchedBill?.billerResponse?.dueDate || res.data.respDueDate || "—",
+      customerNumber:
+        Object.values(paramValues).find((v) => String(v || "").trim()) ||
+        customerMobile ||
+        "—",
       ccfTotalPaise,
       baseCcfPaise,
       gstPaise,
       txnStatus: "SUCCESS",
       paidAt: new Date().toLocaleString("en-IN"),
     });
+    setFlowStep("success");
     portalApi.listTransactions(12).then((tRes) => {
       if (tRes.ok) setRecentTxns(tRes.data.transactions || []);
     });
     onRefreshMeta?.();
   }
 
-  // Smoothly scroll to top whenever Payment Confirmation receipt opens
+  // Smoothly scroll to top whenever screen step changes (c -> d -> e -> f)
   useEffect(() => {
-    if (receipt) {
-      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-    }
-  }, [receipt]);
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }, [flowStep]);
 
   const isFetchMandatory = selectedBiller?.billerFetchRequiremet === "MANDATORY";
   const isCreditCardBiller = selectedBiller?.billerCategory === "Credit Card";
   const totalPayableRupees = ccf1Data
     ? ccf1Data.totalPayableRupees
     : Number(amountRupees || 0);
+  const ccfRupees = ccf1Data ? Number(ccf1Data.finalCCF1Rupees || 0) : 0;
+  const primaryCustomerNumber =
+    Object.values(paramValues).find((v) => String(v || "").trim()) ||
+    customerMobile ||
+    "—";
 
-  // Stage 3: B Assured Payment Confirmation + Digital & 210mm Print Receipt (pure white background)
-  if (receipt) {
+  const amountOptionsList = useMemo(() => {
+    const br = fetchedBill?.billerResponse;
+    if (!br) return [];
+    const opts = [
+      {
+        key: "FULL",
+        label: "Bill Amount (Full Due)",
+        paise: Number(br.billAmount || 0),
+      },
+    ];
+    (br.amountOptions || []).forEach((opt, i) => {
+      opts.push({
+        key: `OPT_${i}`,
+        label: opt.amountName || `Option ${i + 1}`,
+        paise: Number(opt.amountValue || 0),
+      });
+    });
+    return opts;
+  }, [fetchedBill]);
+
+  // Helper: Payment Successful SMS Modal (Screen j)
+  const renderSmsModal = () => {
+    if (!showSmsModal || !receipt) return null;
+    const totalPaise =
+      Number(receipt.respAmount || 0) +
+      Number(receipt.ccfTotalPaise ?? receipt.custConvFee ?? 0);
+    return (
+      <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MessageSquareText className="h-4 w-4 text-[#E40000]" />
+              <h3 className="text-sm font-extrabold text-slate-900">
+                Payment Successful SMS
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowSmsModal(false)}
+              className="p-1 rounded-lg text-slate-500 hover:bg-slate-100"
+              aria-label="Close SMS preview"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="p-5 bg-[#F4F6FB] space-y-3">
+            <div className="text-center text-[11px] font-semibold text-slate-500">
+              From: <span className="font-mono font-bold text-slate-800">BH-BCONCT</span> · To:{" "}
+              <span className="font-mono">+91 {receipt.registeredMobile}</span>
+            </div>
+            <div className="rounded-2xl rounded-tl-sm bg-white border border-slate-200 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed shadow-2xs">
+              Dear Customer, your Bharat Connect payment of{" "}
+              <strong>{formatRupeesFromPaise(totalPaise)}</strong> towards{" "}
+              <strong>{receipt.billerName}</strong> ({receipt.customerNumber}) is{" "}
+              <strong className="text-emerald-700">SUCCESSFUL</strong> on {receipt.paidAt}.
+              <br />
+              <br />
+              <strong>B-Connect Txn ID:</strong>{" "}
+              <span className="font-mono">{receipt.txnRefId}</span>
+              <br />
+              <strong>Approval Ref:</strong>{" "}
+              <span className="font-mono">{receipt.approvalRefNumber || "—"}</span>
+              <br />
+              <strong>CCF:</strong>{" "}
+              {formatRupeesFromPaise(receipt.ccfTotalPaise ?? receipt.custConvFee ?? 0)}
+              <br />
+              <br />
+              Thank you for paying with Recharg.
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Screen (d): Bill Confirmation (single Bharat Connect logo top-right)
+  if (flowStep === "confirm" && selectedBiller) {
+    const br = fetchedBill?.billerResponse;
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-24 py-6">
+        <div className="max-w-3xl mx-auto surface-card rounded-2xl bg-white overflow-hidden">
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#111318] via-[#E40000] to-[#111318]" />
+          <div className="p-5 sm:p-7 space-y-6">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setFlowStep("fetch")}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#E40000]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Bill Fetch
+                </button>
+                <h1 className="text-lg sm:text-xl font-extrabold text-[#111318]">
+                  Bill Confirmation
+                </h1>
+                <p className="text-xs text-slate-500">
+                  Please review your bill and payment details before confirming.
+                </p>
+              </div>
+              <BharatConnectLogo variant="primary" className="h-10 sm:h-11 w-auto shrink-0" />
+            </div>
+
+            {errorMsg && (
+              <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-3 rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <OperatorLogo billerId={selectedBiller.billerId} name={selectedBiller.billerName} size="md" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-500">{selectedBiller.billerCategory}</p>
+                <p className="text-sm sm:text-base font-extrabold text-slate-900 truncate">{selectedBiller.billerName}</p>
+              </div>
+            </div>
+
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 text-xs">
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Biller Name</dt>
+                <dd className="font-semibold text-slate-900 text-right">{selectedBiller.billerName}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Customer Name</dt>
+                <dd className="font-semibold text-slate-900 text-right">{br?.customerName || customerName}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Customer Number</dt>
+                <dd className="font-mono font-semibold text-slate-900 text-right">{primaryCustomerNumber}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Bill Number</dt>
+                <dd className="font-mono text-slate-800 text-right">{br?.billNumber || "—"}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Bill Date</dt>
+                <dd className="font-mono text-slate-800 text-right">{br?.billDate || "—"}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Bill Period</dt>
+                <dd className="text-slate-800 text-right">{br?.billPeriod || "—"}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Due Date</dt>
+                <dd className="font-mono font-semibold text-rose-700 text-right">{br?.dueDate || "—"}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Payment Mode</dt>
+                <dd className="font-semibold text-slate-900 text-right">{paymentMode}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Payment Account</dt>
+                <dd className="font-mono text-slate-800 text-right">{paymentAccountInfo}</dd>
+              </div>
+              <div className="flex justify-between py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Receipt Mobile</dt>
+                <dd className="font-mono text-slate-800 text-right">{customerMobile || "—"}</dd>
+              </div>
+            </dl>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-600">Bill Amount</span>
+                <span className="font-mono font-bold text-slate-900">₹{Number(amountRupees || 0).toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-600">Customer Convenience Fees (CCF)</span>
+                <span className="font-mono font-bold text-slate-900">₹{ccfRupees.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-slate-200 text-sm">
+                <span className="font-extrabold text-[#111318]">Total Amount Payable</span>
+                <span className="font-mono font-black text-[#E40000]">₹{Number(totalPayableRupees || 0).toFixed(2)}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setFlowStep("fetch")}
+                disabled={loadingPay}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Edit Details
+              </button>
+              <button
+                type="button"
+                onClick={handlePay}
+                disabled={loadingPay}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#111318] hover:bg-[#E40000] px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white disabled:opacity-50 transition-colors"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                {loadingPay ? "Processing Payment..." : `Confirm & Pay ₹${Number(totalPayableRupees || 0).toFixed(2)}`}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Screen (e): Bill Payment Successful (Biller logo top-left, B Assured logo top-right on pure white)
+  if (receipt && flowStep === "success") {
+    const billAmountPaise = Number(receipt.respAmount || 0);
+    const ccfTotalPaise = Number(receipt.ccfTotalPaise ?? receipt.custConvFee ?? 0);
+    const grandTotalPaise = billAmountPaise + ccfTotalPaise;
+
+    return (
+      <div className="w-full px-4 sm:px-6 lg:px-24 py-6">
+        {/* Bill Payment Successful card with Biller logo top-left & B Assured logo top-right */}
+        <div className="max-w-xl mx-auto rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+            <div className="flex items-center gap-3 min-w-0">
+              <OperatorLogo billerId={receipt.billerId} name={receipt.billerName} size="md" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-slate-500">{receipt.billerCategory}</p>
+                <p className="text-sm sm:text-base font-extrabold text-slate-900 truncate">{receipt.billerName}</p>
+              </div>
+            </div>
+            <BAssuredLogo variant="primary" className="h-12 sm:h-14 w-auto shrink-0" />
+          </div>
+
+          <div className="text-center space-y-3 py-2">
+            <span className="mx-auto h-14 w-14 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+              <CheckCircle2 className="h-8 w-8" />
+            </span>
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900">
+              Bill Payment Successful
+            </h1>
+            <p className="text-xs text-slate-500">{receipt.paidAt}</p>
+            <p className="text-3xl font-black text-emerald-700 tabular-nums">
+              {formatRupeesFromPaise(grandTotalPaise)}
+            </p>
+            <div className="inline-flex rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
+              STATUS: SUCCESS
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">B-Connect Txn ID</span>
+              <span className="font-mono font-bold text-slate-900">{receipt.txnRefId}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Approval Ref No.</span>
+              <span className="font-mono font-semibold text-slate-800">{receipt.approvalRefNumber || "—"}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Customer Number</span>
+              <span className="font-mono text-slate-800">{receipt.customerNumber}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Customer Convenience Fee</span>
+              <span className="tabular-nums text-slate-800">{formatRupeesFromPaise(ccfTotalPaise)}</span>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() => setFlowStep("receipt")}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#111318] hover:bg-[#E40000] px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white transition-colors"
+            >
+              <ReceiptText className="h-4 w-4" />
+              View Bill Receipt
+            </button>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => downloadBAssuredReceipt(receipt)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <Download className="h-3.5 w-3.5 text-[#E40000]" />
+                Download Receipt
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSmsModal(true)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <MessageSquareText className="h-3.5 w-3.5 text-[#E40000]" />
+                View Payment SMS
+              </button>
+              <button
+                type="button"
+                onClick={() => playBharatConnectMogo()}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <Volume2 className="h-3.5 w-3.5 text-[#E40000]" />
+                Replay Chime
+              </button>
+            </div>
+            <Link
+              to="/categories"
+              className="block text-center text-xs font-bold text-[#E40000] hover:underline pt-1"
+            >
+              Pay Another Bill →
+            </Link>
+          </div>
+        </div>
+        {renderSmsModal()}
+      </div>
+    );
+  }
+
+  // Screen (f): Bill Receipt — Digital & 210mm Print Receipt (Biller logo top-left, B Assured logo top-right on pure white)
+  if (receipt && flowStep === "receipt") {
     const billAmountPaise = Number(receipt.respAmount || 0);
     const ccfTotalPaise = Number(receipt.ccfTotalPaise ?? receipt.custConvFee ?? 0);
     const gstPaise = Number(receipt.gstPaise || 0);
@@ -536,7 +881,7 @@ export default function RechargePage({ onRefreshMeta }) {
     return (
       <div className="w-full px-4 sm:px-6 lg:px-24 py-6">
         <div className="receipt-print-sheet max-w-4xl mx-auto rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm space-y-6">
-          {/* Top White-Background Header: Biller Logo (Top-Left, 12mm print) & B Assured Logo (Top-Right, 30mm print) */}
+          {/* Bill Receipt card header: Biller Logo (Top-Left, 12mm print) & B Assured Logo (Top-Right, 30mm print) */}
           <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-200 bg-white">
             <div className="flex items-center gap-3 min-w-0">
               <div className="receipt-biller-logo shrink-0 flex items-center justify-center">
@@ -554,12 +899,12 @@ export default function RechargePage({ onRefreshMeta }) {
                   {receipt.billerName}
                 </h1>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Payment Confirmation &amp; Tax Receipt
+                  Bill Receipt &amp; Payment Confirmation
                 </p>
               </div>
             </div>
 
-            <div className="shrink-0 flex flex-col items-end gap-1.5">
+            <div className="shrink-0 flex flex-col items-end">
               <BAssuredLogo
                 variant="primary"
                 className="h-12 sm:h-16 w-auto receipt-bassured-logo"
@@ -633,6 +978,10 @@ export default function RechargePage({ onRefreshMeta }) {
                 <dd className="font-mono text-slate-800 text-right">{receipt.billDate}</dd>
               </div>
               <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
+                <dt className="text-slate-500">Bill Period</dt>
+                <dd className="text-slate-800 text-right">{receipt.billPeriod || "—"}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-1.5 border-b border-slate-100">
                 <dt className="text-slate-500">Bill Due Date</dt>
                 <dd className="font-mono text-slate-800 text-right">{receipt.dueDate}</dd>
               </div>
@@ -684,6 +1033,22 @@ export default function RechargePage({ onRefreshMeta }) {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                onClick={() => setFlowStep("success")}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadBAssuredReceipt(receipt)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+              >
+                <Download className="h-3.5 w-3.5 text-[#E40000]" />
+                Download Receipt
+              </button>
+              <button
+                type="button"
                 onClick={() => window.print()}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
               >
@@ -692,11 +1057,11 @@ export default function RechargePage({ onRefreshMeta }) {
               </button>
               <button
                 type="button"
-                onClick={() => playBharatConnectMogo()}
+                onClick={() => setShowSmsModal(true)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
               >
-                <Volume2 className="h-3.5 w-3.5 text-[#E40000]" />
-                Replay Chime
+                <MessageSquareText className="h-3.5 w-3.5 text-[#E40000]" />
+                Payment SMS
               </button>
               <Link
                 to={`/support?txnRefId=${receipt.txnRefId}`}
@@ -711,6 +1076,7 @@ export default function RechargePage({ onRefreshMeta }) {
               onClick={() => {
                 setReceipt(null);
                 setFetchedBill(null);
+                setFlowStep("fetch");
               }}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#111318] hover:bg-[#E40000] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors"
             >
@@ -719,15 +1085,23 @@ export default function RechargePage({ onRefreshMeta }) {
             </button>
           </div>
         </div>
+        {renderSmsModal()}
       </div>
     );
   }
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-24 py-5 space-y-4">
-      {/* Stage 2: Bharat Connect Horizontal Logo (Top Right-Hand Corner with optimum visibility across Biller Selection, Bill Fetch & Bill Payment) */}
+      {/* Screen (c): Bill Fetch — SINGLE Bharat Connect logo at top-right of screen */}
       <div className="surface-card rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-        <div className="overflow-x-auto flex-1 min-w-0">
+        <div className="flex items-center gap-2.5 overflow-x-auto flex-1 min-w-0">
+          <Link
+            to="/categories"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 hover:border-[#E40000] hover:text-[#E40000] px-2.5 py-1.5 text-xs font-bold text-slate-700 whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Categories
+          </Link>
           <div className="flex items-center gap-1 min-w-max" role="tablist" aria-label="Service Categories">
             {SERVICE_CATEGORIES.map((cat) => {
               const active = activeCategory === cat.key;
@@ -784,11 +1158,10 @@ export default function RechargePage({ onRefreshMeta }) {
                 </p>
               </div>
             </div>
-            <BharatConnectLogo variant="primary" className="h-7 w-auto shrink-0" />
           </div>
 
           {/* Main Checkout Form */}
-          <form onSubmit={handlePay} className="space-y-3">
+          <form onSubmit={handleProceedToConfirm} className="space-y-3">
             {/* MOBILE PREPAID: Phone Number FIRST → Auto-fetches Operator & Circle! */}
             {isMobilePrepaid ? (
               <div className="space-y-3">
@@ -1135,16 +1508,14 @@ export default function RechargePage({ onRefreshMeta }) {
               </div>
             </fieldset>
 
-            {/* Pay CTA */}
+            {/* Proceed to Bill Confirmation CTA */}
             <button
               type="submit"
-              disabled={loadingPay || !selectedBiller || (isFetchMandatory && !fetchedBill) || !Number(amountRupees)}
+              disabled={!selectedBiller || (isFetchMandatory && !fetchedBill) || !Number(amountRupees)}
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-black hover:bg-[#E40000] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              {loadingPay
-                ? "Processing Payment..."
-                : `Pay ₹${Number(totalPayableRupees || 0).toFixed(2)} Now`}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {`Proceed to Confirm ₹${Number(totalPayableRupees || 0).toFixed(2)}`}
             </button>
           </form>
         </section>
@@ -1411,55 +1782,143 @@ export default function RechargePage({ onRefreshMeta }) {
                 )}
               </div>
 
-              {/* Fetched Bill Display */}
+              {/* Screen (c): Fetched Bill Display — ALL 12 required NPCI fields (a–l) */}
               {fetchedBill?.billerResponse ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs text-slate-500">Customer Name</p>
-                      <p className="text-sm font-bold text-slate-900">
-                        {fetchedBill.billerResponse.customerName}
-                      </p>
+                <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Biller Name</dt>
+                      <dd className="font-bold text-slate-900 text-right">{selectedBiller?.billerName}</dd>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-slate-500">Total Bill Due</p>
-                      <p className="text-base font-bold text-emerald-700 tabular-nums">
-                        {formatRupeesFromPaise(fetchedBill.billerResponse.billAmount)}
-                      </p>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Customer Name</dt>
+                      <dd className="font-bold text-slate-900 text-right">{fetchedBill.billerResponse.customerName || "—"}</dd>
                     </div>
-                  </div>
-
-                  <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-emerald-200/60 text-xs">
-                    <div>
-                      <dt className="text-slate-500">Bill Number</dt>
-                      <dd className="font-mono font-semibold text-slate-800">
-                        {fetchedBill.billerResponse.billNumber}
-                      </dd>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Customer Number</dt>
+                      <dd className="font-mono font-semibold text-slate-900 text-right">{primaryCustomerNumber}</dd>
                     </div>
-                    <div>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
                       <dt className="text-slate-500">Bill Date</dt>
-                      <dd className="font-mono text-slate-800">
-                        {fetchedBill.billerResponse.billDate || "—"}
+                      <dd className="font-mono text-slate-800 text-right">{fetchedBill.billerResponse.billDate || "—"}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Bill Period</dt>
+                      <dd className="font-semibold text-slate-800 text-right">{fetchedBill.billerResponse.billPeriod || "—"}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Bill Number</dt>
+                      <dd className="font-mono font-semibold text-slate-900 text-right">{fetchedBill.billerResponse.billNumber || "—"}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Due Date</dt>
+                      <dd className="font-mono font-bold text-rose-700 text-right">{fetchedBill.billerResponse.dueDate || "—"}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Bill Amount</dt>
+                      <dd className="font-mono font-bold text-slate-900 text-right">
+                        {formatRupeesFromPaise(fetchedBill.billerResponse.billAmount)}
                       </dd>
                     </div>
-                    <div>
-                      <dt className="text-slate-500">Due Date</dt>
-                      <dd className="font-mono font-semibold text-rose-700">
-                        {fetchedBill.billerResponse.dueDate || "—"}
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="text-slate-500">Customer Convenience Fees</dt>
+                      <dd className="font-mono font-semibold text-slate-900 text-right">
+                        ₹{ccfRupees.toFixed(2)}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2 py-1.5 border-b border-slate-100">
+                      <dt className="font-bold text-slate-900">Total Amount</dt>
+                      <dd className="font-mono font-black text-emerald-700 text-right">
+                        ₹{Number(totalPayableRupees || 0).toFixed(2)}
                       </dd>
                     </div>
                   </dl>
 
-                  {fetchedBill.additionalInfo?.info?.length > 0 && (
-                    <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-emerald-200/60 text-xs">
-                      {fetchedBill.additionalInfo.info.map((item) => (
-                        <div key={item.infoName} className="flex justify-between gap-2 bg-white/80 rounded px-2 py-1">
-                          <span className="text-slate-500 truncate">{item.infoName}</span>
-                          <span className="font-semibold text-slate-800 shrink-0">{item.infoValue}</span>
-                        </div>
-                      ))}
+                  {/* (k) Payment Mode selector */}
+                  <div className="space-y-1.5 pt-1">
+                    <p className="text-xs font-bold text-slate-700">Payment Mode</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CONSUMER_PAYMENT_MODES.map((m) => {
+                        const disabled = isCreditCardBiller && ["Credit Card", "Wallet"].includes(m.id);
+                        const active = paymentMode === m.id;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => {
+                              setPaymentMode(m.id);
+                              setPaymentAccountInfo(m.placeholder);
+                            }}
+                            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                              disabled
+                                ? "border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed"
+                                : active
+                                  ? "border-[#E40000] bg-[#FEF2F2] text-[#E40000]"
+                                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {m.label}
+                          </button>
+                        );
+                      })}
                     </div>
-                  )}
+                  </div>
+
+                  {/* (l) Multiple Amount Option */}
+                  <div className="space-y-1.5 pt-1 border-t border-slate-100">
+                    <p className="text-xs font-bold text-slate-700">Multiple Amount Option</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {amountOptionsList.map((opt) => {
+                        const active = selectedAmountOption === opt.key;
+                        return (
+                          <label
+                            key={opt.key}
+                            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs cursor-pointer transition-colors ${
+                              active
+                                ? "border-[#E40000] bg-[#FEF2F2]/60 text-slate-900"
+                                : "border-slate-200 bg-slate-50/50 text-slate-700 hover:border-slate-300"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                name="multiple-amount-option"
+                                checked={active}
+                                onChange={() => {
+                                  setSelectedAmountOption(opt.key);
+                                  setAmountRupees((opt.paise / 100).toFixed(2));
+                                }}
+                                className="accent-[#E40000]"
+                              />
+                              <span className="font-semibold">{opt.label}</span>
+                            </span>
+                            <span className="font-mono font-bold">
+                              {formatRupeesFromPaise(opt.paise)}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    {amountOptionsList.length <= 1 && (
+                      <p className="text-[11px] text-slate-500">
+                        {selectedBiller?.billerPaymentExactness === "Exact"
+                          ? "Only exact bill amount payment is permitted by this biller."
+                          : "You can also enter a custom amount in the Amount field on the left."}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={handleProceedToConfirm}
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#111318] hover:bg-[#E40000] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition-colors"
+                    >
+                      Proceed to Bill Confirmation
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               ) : !isFetchMandatory ? (
                 /* Interactive Quick Top-Up Grid for FASTag / NCMC / Prepaid Meter */

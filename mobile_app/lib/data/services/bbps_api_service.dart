@@ -383,7 +383,11 @@ class BbpsApiService {
   }
 
   Future<ApiResponse<Map<String, dynamic>>> registerComplaint({
-    required String txnRefId,
+    String complaintType = 'Transaction',
+    String? txnRefId,
+    String? mobileNo,
+    String? fromDate,
+    String? toDate,
     required String complaintDisposition,
     required String complaintDesc,
   }) {
@@ -391,19 +395,32 @@ class BbpsApiService {
       '/complaints/register',
       method: 'POST',
       body: {
-        'complaintType': 'Transaction',
-        'txnRefId': txnRefId,
+        'complaintType': complaintType,
+        if (txnRefId != null && txnRefId.trim().isNotEmpty)
+          'txnRefId': txnRefId.trim(),
+        if (mobileNo != null && mobileNo.trim().isNotEmpty)
+          'mobileNo': mobileNo.trim(),
+        if (fromDate != null && fromDate.trim().isNotEmpty)
+          'fromDate': fromDate.trim(),
+        if (toDate != null && toDate.trim().isNotEmpty)
+          'toDate': toDate.trim(),
         'complaintDisposition': complaintDisposition,
         'complaintDesc': complaintDesc,
       },
     );
   }
 
-  Future<ApiResponse<Map<String, dynamic>>> trackComplaint(String complaintId) {
+  Future<ApiResponse<Map<String, dynamic>>> trackComplaint(
+    String complaintId, {
+    String complaintType = 'Transaction',
+  }) {
     return _request(
       '/complaints/track',
       method: 'POST',
-      body: {'complaintId': complaintId},
+      body: {
+        'complaintType': complaintType,
+        'complaintId': complaintId,
+      },
     );
   }
 }

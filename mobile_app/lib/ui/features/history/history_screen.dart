@@ -579,20 +579,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Transaction Status Query',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            color: RechargColors.text,
-                          ),
-                        ),
-                      ),
-                      BharatConnectLogoMark(height: 26),
-                    ],
+                  const Text(
+                    'Transaction Status Query',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                      color: RechargColors.text,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Row(

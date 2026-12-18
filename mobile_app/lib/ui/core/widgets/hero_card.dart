@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../formatters.dart';
 import '../theme.dart';
-import 'bharat_connect_marks.dart';
 
 /// Mirrors DadapayApp's metallic dark HeroCard — showing live Recharg BBPS
 /// wallet balance, biller network stats, crimson orb glow, and quick Pay CTA.
@@ -153,27 +152,20 @@ class RechargHeroCard extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
-                                  vertical: 6,
+                                  vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
+                                  color: Colors.white.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    BMnemonicMark(height: 24),
-                                    SizedBox(width: 6),
-                                    Text(
-                                      'PAY BILL',
-                                      style: TextStyle(
-                                        color: RechargColors.text,
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.8,
-                                      ),
-                                    ),
-                                  ],
+                                child: const Text(
+                                  'PAY BILL',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.8,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 6),

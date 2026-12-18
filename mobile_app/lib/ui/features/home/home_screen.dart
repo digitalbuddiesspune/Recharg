@@ -4,7 +4,6 @@ import '../../../data/models/bbps_models.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/hero_card.dart';
 import '../../core/widgets/operator_badge.dart';
 import '../../core/widgets/service_section_card.dart';
@@ -335,22 +334,18 @@ class HomeScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 10),
                               Container(
-                                width: 66,
-                                height: 66,
+                                width: 60,
+                                height: 60,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.white,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: RechargColors.ink
-                                          .withValues(alpha: 0.18),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                                  color: Colors.white.withValues(alpha: 0.14),
                                 ),
-                                child: const BMnemonicMark(height: 40),
+                                child: const Icon(
+                                  Icons.bolt_rounded,
+                                  size: 32,
+                                  color: RechargColors.gold,
+                                ),
                               ),
                             ],
                           ),
@@ -364,12 +359,6 @@ class HomeScreen extends StatelessWidget {
                         promoText: 'Auto-detect Jio, Airtel, Vi & BSNL plans',
                         onMore: () => _openHub(context),
                         items: [
-                          ServiceTileData(
-                            customChild: const BMnemonicMark(height: 38),
-                            label: 'Pay Bills',
-                            lightSurface: true,
-                            onTap: () => _openHub(context),
-                          ),
                           ServiceTileData(
                             icon: Icons.smartphone_rounded,
                             label: 'Mobile\nPrepaid',
@@ -392,6 +381,12 @@ class HomeScreen extends StatelessWidget {
                               context,
                               category: 'Electricity',
                             ),
+                          ),
+                          ServiceTileData(
+                            icon: Icons.local_fire_department_rounded,
+                            label: 'LPG\nGas',
+                            onTap: () =>
+                                _openRecharge(context, category: 'LPG Gas'),
                           ),
                         ],
                       ),
@@ -524,38 +519,26 @@ class HomeScreen extends StatelessWidget {
                                         ),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
+                                            horizontal: 9,
                                             vertical: 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Colors.white,
+                                            color: Colors.white
+                                                .withValues(alpha: 0.2),
                                             borderRadius:
-                                                BorderRadius.circular(10),
+                                                BorderRadius.circular(20),
                                           ),
-                                          child: switch (offer.logoType) {
-                                            _OfferLogoType.assured =>
-                                              const BAssuredLogoMark(height: 24),
-                                            _OfferLogoType.connect =>
-                                              const BharatConnectLogoMark(
-                                                height: 20,
-                                              ),
-                                            _OfferLogoType.mnemonic => Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const BMnemonicMark(height: 15),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  offer.tag,
-                                                  style: const TextStyle(
-                                                    color: RechargColors.text,
-                                                    fontSize: 9.5,
-                                                    fontWeight: FontWeight.w900,
-                                                    letterSpacing: 0.5,
-                                                  ),
-                                                ),
-                                              ],
+                                          child: Text(
+                                            offer.tag == 'B-ASSURED'
+                                                ? 'VERIFIED'
+                                                : offer.tag,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 0.5,
                                             ),
-                                          },
+                                          ),
                                         ),
                                       ],
                                     ),

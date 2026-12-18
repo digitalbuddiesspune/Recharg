@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import PortalLayout from "./components/PortalLayout";
 import HomePage from "./pages/HomePage";
+import CategoriesPage from "./pages/CategoriesPage";
 import RechargePage from "./pages/RechargePage";
 import PaymentsPage from "./pages/PaymentsPage";
 import WalletPage from "./pages/WalletPage";
@@ -26,6 +27,7 @@ export default function App() {
     <Routes>
       <Route element={<PortalLayout meta={meta} />}>
         <Route index element={<HomePage meta={meta} />} />
+        <Route path="categories" element={<CategoriesPage />} />
         <Route path="recharge" element={<RechargePage onRefreshMeta={loadMeta} />} />
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="wallet" element={<WalletPage />} />

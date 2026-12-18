@@ -904,14 +904,30 @@ export async function registerComplaint(req, res) {
       agentId = "",
       billerId = "",
       txnRefId = "",
+      mobileNo = "",
+      fromDate = "",
+      toDate = "",
       complaintDesc = "",
       servReason = "",
       complaintDisposition = "",
     } = req.body || {};
 
+    const cleanTxnRef = String(txnRefId || "").trim();
+    const cleanMobile = String(mobileNo || "").replace(/\D/g, "");
+    const cleanFromDate = String(fromDate || "").trim();
+    const cleanToDate = String(toDate || "").trim();
+    const hasValidTxnRef =
+      cleanTxnRef.length === 12 || cleanTxnRef.length === 20;
+    const hasMobileDateRange =
+      validateMobile(cleanMobile) && Boolean(cleanFromDate) && Boolean(cleanToDate);
+
     const errors = [];
-    if (complaintType === "Transaction" && (!txnRefId || (txnRefId.length !== 12 && txnRefId.length !== 20))) {
-      errors.push({ errorCode: "CM001", errorMessage: "txnRefId (12 or 20 alphanumeric chars) is mandatory for Transaction complaints." });
+    if (complaintType === "Transaction" && !hasValidTxnRef && !hasMobileDateRange) {
+      errors.push({
+        errorCode: "CM001",
+        errorMessage:
+          "Provide either a valid B-Connect Transaction ID (12 or 20 chars) or a 10-digit Mobile Number with From/To Date range.",
+      });
     }
     if (complaintType === "Service") {
       if (!["AGENT", "BILLER"].includes(participationType)) {
@@ -938,12 +954,34 @@ export async function registerComplaint(req, res) {
       return res.status(400).json({ responseCode: "001", responseReason: "FAILURE", errorInfo: errors });
     }
 
+    let resolvedTxnRefId = cleanTxnRef;
+    if (complaintType === "Transaction" && !hasValidTxnRef && hasMobileDateRange) {
+      const start = new Date(`${cleanFromDate}T00:00:00.000Z`);
+      const end = new Date(`${cleanToDate}T23:59:59.999Z`);
+      const matchedTxn = await Transaction.findOne({
+        txnRefId: { $exists: true, $ne: null },
+        createdAt: { $gte: start, $lte: end },
+        $or: [
+          { "customerInfo.customerMobile": cleanMobile },
+          { "inputParams.paramValue": cleanMobile },
+        ],
+      })
+        .sort({ createdAt: -1 })
+        .lean();
+      if (matchedTxn?.txnRefId) {
+        resolvedTxnRefId = matchedTxn.txnRefId;
+      }
+    }
+
     const requestPayload = {
       complaintType,
       ...(participationType ? { participationType } : {}),
       ...(agentId ? { agentId } : {}),
       ...(billerId ? { billerId } : {}),
-      txnRefId,
+      ...(resolvedTxnRefId ? { txnRefId: resolvedTxnRefId } : {}),
+      ...(cleanMobile ? { mobileNo: cleanMobile } : {}),
+      ...(cleanFromDate ? { fromDate: cleanFromDate } : {}),
+      ...(cleanToDate ? { toDate: cleanToDate } : {}),
       complainDesc: complaintDesc.trim(),
       ...(servReason ? { servReason } : {}),
       complaintDisposition: complaintDisposition.trim(),
@@ -966,7 +1004,10 @@ export async function registerComplaint(req, res) {
     const saved = await Complaint.create({
       complaintId,
       requestId: result.envelope.requestId,
-      txnRefId,
+      txnRefId: resolvedTxnRefId,
+      mobileNo: cleanMobile,
+      fromDate: cleanFromDate,
+      toDate: cleanToDate,
       complaintType,
       participationType,
       agentId,
@@ -975,7 +1016,7 @@ export async function registerComplaint(req, res) {
       servReason,
       complaintDisposition: complaintDisposition.trim(),
       complaintAssigned: "OU12",
-      complaintStatus: "ASSIGNED",
+      complaintStatus: "Assigned",
       complaintRemarks: "Registered with BBPCU and assigned to BOU OU12",
       mode: "sandbox",
     });
@@ -987,6 +1028,9 @@ export async function registerComplaint(req, res) {
       complaintAssigned: saved.complaintAssigned,
       complaintStatus: saved.complaintStatus,
       txnRefId: saved.txnRefId,
+      mobileNo: saved.mobileNo,
+      fromDate: saved.fromDate,
+      toDate: saved.toDate,
       complaintDesc: saved.complaintDesc,
       complaintDisposition: saved.complaintDisposition,
       meta: {
@@ -1006,7 +1050,7 @@ export async function registerComplaint(req, res) {
 // POST /api/bbps/complaints/track
 export async function trackComplaint(req, res) {
   try {
-    const { complaintId } = req.body || {};
+    const { complaintType = "Transaction", complaintId } = req.body || {};
     const id = String(complaintId || "").trim();
     if (!id) {
       return res.status(400).json({
@@ -1018,7 +1062,7 @@ export async function trackComplaint(req, res) {
 
     const result = await sendBbpsRequest({
       endpointPath: BBPS_ENDPOINTS.complaintTrack.json,
-      payload: { complaintId: id },
+      payload: { complaintType, complaintId: id },
       ver: "2.0", // Explicitly ver=2.0 per Page 54!
     });
 
@@ -1043,6 +1087,8 @@ export async function trackComplaint(req, res) {
       complaintAssigned: doc.complaintAssigned,
       complaintId: doc.complaintId,
       complaintStatus: doc.complaintStatus,
+      responseCode: "000",
+      responseReason: "SUCCESS",
       complaintResponseCode: "000",
       complaintResponseReason: "SUCCESS",
       complaintRemarks: doc.complaintRemarks,

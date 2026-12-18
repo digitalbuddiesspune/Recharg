@@ -95,7 +95,7 @@ class RechargBottomNavBar extends StatelessWidget {
               ),
             ),
 
-            // Center socketed Pay FAB with original full-color Bharat Connect B mnemonic on crisp white
+            // Center glossy crimson-to-black socketed FAB
             Positioned(
               top: -8,
               child: GestureDetector(
@@ -106,13 +106,13 @@ class RechargBottomNavBar extends StatelessWidget {
                     Container(
                       width: 62,
                       height: 62,
-                      padding: const EdgeInsets.all(3),
+                      padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: RechargColors.surface,
                         boxShadow: [
                           BoxShadow(
-                            color: RechargColors.crimson.withValues(alpha: 0.30),
+                            color: RechargColors.crimson.withValues(alpha: 0.34),
                             blurRadius: 16,
                             offset: const Offset(0, 8),
                           ),

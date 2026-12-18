@@ -5,6 +5,9 @@ const complaintSchema = new mongoose.Schema(
     complaintId: { type: String, required: true, unique: true, index: true },
     requestId: String,
     txnRefId: { type: String, index: true },
+    mobileNo: { type: String, index: true },
+    fromDate: String,
+    toDate: String,
     complaintType: {
       type: String,
       enum: ["Transaction", "Service"],
@@ -23,8 +26,8 @@ const complaintSchema = new mongoose.Schema(
     complaintAssigned: { type: String, default: "OU12" },
     complaintStatus: {
       type: String,
-      enum: ["ASSIGNED", "IN_PROGRESS", "RESOLVED", "CLOSED", "REJECTED"],
-      default: "ASSIGNED",
+      enum: ["Assigned", "ASSIGNED", "IN_PROGRESS", "RESOLVED", "CLOSED", "REJECTED"],
+      default: "Assigned",
     },
     complaintRemarks: { type: String, default: "Assigned to BBPOU for investigation" },
     responseCode: { type: String, default: "000" },

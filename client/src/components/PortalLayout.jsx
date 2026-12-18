@@ -49,9 +49,8 @@ const NAV_DROPDOWNS = [
   },
   {
     label: "Bill Payments",
-    showBMnemonic: true,
     items: [
-      { label: "All Bill Payments (BBPS)", to: "/recharge" },
+      { label: "All Categories", to: "/categories" },
       { label: "Credit Card Bill", to: "/recharge?category=Credit%20Card" },
       { label: "LPG Gas Cylinder", to: "/recharge?category=LPG%20Gas" },
       { label: "NPS Pension", to: "/recharge?category=National%20Pension%20System" },
@@ -257,9 +256,6 @@ export default function PortalLayout({ meta }) {
                       isOpen ? "text-[#E40000] bg-[#FEF2F2]" : "text-slate-700 hover:text-[#E40000]"
                     }`}
                   >
-                    {group.showBMnemonic && (
-                      <BMnemonic variant="primary" className="h-6 w-auto" />
-                    )}
                     <span>{group.label}</span>
                     <ChevronDown
                       className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
@@ -385,7 +381,7 @@ export default function PortalLayout({ meta }) {
               </NavLink>
 
               <NavLink
-                to="/recharge"
+                to="/categories"
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
@@ -396,8 +392,8 @@ export default function PortalLayout({ meta }) {
                 }
               >
                 <span className="flex items-center gap-2.5">
-                  <BMnemonic variant="primary" className="h-6 w-auto" />
-                  Pay Bill
+                  <Zap className="h-4 w-4 shrink-0" />
+                  All Categories
                 </span>
                 <ChevronRight className="h-4 w-4 text-slate-400" />
               </NavLink>
@@ -557,8 +553,8 @@ export default function PortalLayout({ meta }) {
 
           {/* Socketed Center Pay FAB with original Bharat Connect B Mnemonic on crisp white */}
           <Link
-            to="/recharge"
-            aria-label="Pay Bills & Recharge"
+            to="/categories"
+            aria-label="Pay Bills & Categories"
             className="absolute -top-6 left-1/2 -translate-x-1/2 h-14 w-14 rounded-full bg-white p-1 shadow-[0_10px_22px_rgba(228,0,0,0.30)] flex items-center justify-center"
           >
             <span className="h-full w-full rounded-full bg-white border-2 border-[#E40000] flex items-center justify-center">

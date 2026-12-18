@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/ink_tile_icon.dart';
 import '../company/company_info_screen.dart';
 import '../company/legal_docs_screen.dart';
@@ -137,7 +136,11 @@ class AccountScreen extends StatelessWidget {
                                 ),
                                 child: const Row(
                                   children: [
-                                    BAssuredLogoMark(height: 18),
+                                    Icon(
+                                      Icons.verified_user_rounded,
+                                      size: 13,
+                                      color: RechargColors.crimson,
+                                    ),
                                     SizedBox(width: 5),
                                     Text(
                                       'B-Assured Member',
@@ -262,10 +265,10 @@ class AccountScreen extends StatelessWidget {
                     _MenuCard(
                       rows: [
                         _MenuRowData(
-                          customLeading: const BMnemonicMark(height: 20),
-                          title: 'Bill Payments',
+                          icon: Icons.grid_view_rounded,
+                          title: 'All Categories',
                           subtitle:
-                              '${store.billers.length} live Bharat Connect billers',
+                              '${store.billers.length} live verified billers',
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) =>
@@ -455,15 +458,13 @@ class _GroupTitle extends StatelessWidget {
 
 class _MenuRowData {
   const _MenuRowData({
-    this.icon,
-    this.customLeading,
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
-  final IconData? icon;
-  final Widget? customLeading;
+  final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -494,16 +495,10 @@ class _MenuCard extends StatelessWidget {
                 height: 36,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: rows[i].customLeading != null
-                      ? Colors.white
-                      : RechargColors.surface2,
+                  color: RechargColors.surface2,
                   borderRadius: BorderRadius.circular(10),
-                  border: rows[i].customLeading != null
-                      ? Border.all(color: RechargColors.line)
-                      : null,
                 ),
-                child: rows[i].customLeading ??
-                    Icon(rows[i].icon, size: 19, color: RechargColors.text),
+                child: Icon(rows[i].icon, size: 19, color: RechargColors.text),
               ),
               title: Text(
                 rows[i].title,

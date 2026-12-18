@@ -295,31 +295,13 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                 ),
 
                 const SizedBox(height: 18),
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: RechargColors.line),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        BAssuredLogoMark(height: 22),
-                        SizedBox(width: 8),
-                        Text(
-                          '100% B-Assured · Powered by Recharg',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: RechargColors.textDim,
-                          ),
-                        ),
-                      ],
+                const Center(
+                  child: Text(
+                    'Powered by Recharg · Dramivo Private Limited',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: RechargColors.textMute,
                     ),
                   ),
                 ),

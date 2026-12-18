@@ -119,32 +119,29 @@ export default function PaymentsPage() {
         </div>
       </div>
 
-      {/* Track Payment Search Box (Stage 2: Transaction Query screen — Bharat Connect logo top-right) */}
+      {/* Track Payment Search Box (single Bharat Connect logo stays at top-right of screen hero) */}
       <section className="surface-card rounded-[20px] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-              Transaction Status Query
-            </h2>
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
-              {[
-                { id: "TRANS_REF_ID", label: "By Transaction ID" },
-                { id: "MOBILE_NO", label: "By Mobile Number" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setMode(tab.id)}
-                  className={`rounded-md px-3 py-1 font-semibold transition-colors ${
-                    mode === tab.id ? "bg-white text-[#E40000] shadow-2xs" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            Transaction Status Query
+          </h2>
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+            {[
+              { id: "TRANS_REF_ID", label: "By Transaction ID" },
+              { id: "MOBILE_NO", label: "By Mobile Number" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setMode(tab.id)}
+                className={`rounded-md px-3 py-1 font-semibold transition-colors ${
+                  mode === tab.id ? "bg-white text-[#E40000] shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-          <BharatConnectLogo variant="primary" className="h-8 sm:h-9 w-auto shrink-0" />
         </div>
 
         <search>

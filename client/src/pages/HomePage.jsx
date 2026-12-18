@@ -18,11 +18,6 @@ import {
 import { portalApi, formatINR, formatRupeesFromPaise } from "../lib/api";
 import CategoryIcon from "../components/CategoryIcon";
 import OperatorLogo from "../components/OperatorLogo";
-import {
-  BMnemonic,
-  BharatConnectLogo,
-  BAssuredLogo,
-} from "../components/BharatConnectMarks";
 
 const HERO_SLIDES = [
   {
@@ -73,9 +68,9 @@ const SERVICE_MODULES = [
     promoText: "Auto-detect Jio, Airtel, Vi & BSNL plans",
     moreTo: "/recharge?category=Mobile%20Prepaid",
     items: [
-      { label: "Pay Bills", useBMnemonic: true, to: "/recharge?category=Electricity", lightSurface: true },
       { label: "Mobile Prepaid", category: "Mobile Prepaid", to: "/recharge?category=Mobile%20Prepaid", crimson: true },
       { label: "DTH Recharge", category: "DTH", to: "/recharge?category=DTH" },
+      { label: "Electricity Bill", category: "Electricity", to: "/recharge?category=Electricity" },
       { label: "LPG Gas", category: "LPG Gas", to: "/recharge?category=LPG%20Gas" },
     ],
   },
@@ -323,9 +318,9 @@ export default function HomePage({ meta }) {
           {/* Left: Clean Hero Copy + Black CTA + Carousel Controls */}
           <div className="lg:col-span-6 px-5 sm:px-6 lg:pl-24 lg:pr-10 pt-7 pb-5 lg:py-14 flex flex-col justify-between gap-6 lg:gap-8 z-10">
             <div className="space-y-3 sm:space-y-4 max-w-lg">
-              <div className="inline-flex items-center gap-2.5 rounded-full bg-white border border-slate-200 shadow-xs px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#111318]">
-                <BMnemonic variant="primary" className="h-7 w-auto" />
-                Bill Payments · Bharat Connect
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#E40000]">
+                <Zap className="h-3.5 w-3.5 fill-[#E40000]" aria-hidden="true" />
+                Instant Bill Payments
               </div>
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#111318] leading-tight">
                 {slide.title}
@@ -414,9 +409,8 @@ export default function HomePage({ meta }) {
                     </div>
 
                     <div className="text-right space-y-1.5">
-                      <div className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 shadow-sm">
-                        <BMnemonic variant="primary" className="h-7 w-auto" />
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-[#111318]">
+                      <div className="inline-flex items-center rounded-xl bg-white/15 px-3 py-1">
+                        <p className="text-[11px] font-extrabold uppercase tracking-wider text-white">
                           Pay Bill
                         </p>
                       </div>
@@ -504,11 +498,10 @@ export default function HomePage({ meta }) {
               </p>
             </div>
             <Link
-              to="/recharge"
-              className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 hover:border-[#E40000] shadow-xs text-[#111318] hover:text-[#E40000] px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-colors self-start sm:self-auto"
+              to="/categories"
+              className="text-xs font-bold uppercase tracking-wider text-[#E40000] hover:underline self-start sm:self-auto"
             >
-              <BMnemonic variant="primary" className="h-6 w-auto" />
-              <span>Pay Bills →</span>
+              View All Categories →
             </Link>
           </div>
 
@@ -540,17 +533,11 @@ export default function HomePage({ meta }) {
                           className="group flex flex-col items-center text-center gap-2"
                         >
                           <span
-                            className={`h-14 w-14 rounded-full flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${
-                              item.lightSurface
-                                ? "bg-white border-2 border-slate-200 shadow-[0_6px_16px_rgba(17,19,24,0.12)]"
-                                : item.crimson
-                                  ? "ink-tile-crimson text-white"
-                                  : "ink-tile text-white"
+                            className={`h-14 w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${
+                              item.crimson ? "ink-tile-crimson" : "ink-tile"
                             }`}
                           >
-                            {item.useBMnemonic ? (
-                              <BMnemonic variant="primary" className="h-10 w-auto relative z-10" />
-                            ) : CustomIcon ? (
+                            {CustomIcon ? (
                               <CustomIcon className="h-5 w-5 relative z-10" aria-hidden="true" />
                             ) : (
                               <CategoryIcon category={item.category} className="h-5 w-5 relative z-10" />
@@ -603,18 +590,13 @@ export default function HomePage({ meta }) {
                 Type your 10-digit mobile number below — your telecom operator &amp; circle auto-fetch immediately.
               </p>
             </div>
-            <div className="flex items-center gap-3 self-start sm:self-center shrink-0">
-              <span className="h-14 w-14 rounded-full bg-white shadow-md flex items-center justify-center shrink-0">
-                <BMnemonic variant="primary" className="h-9 w-auto" />
-              </span>
-              <Link
-                to="/recharge?category=Mobile%20Prepaid"
-                className="inline-flex items-center gap-1 rounded-full bg-white hover:bg-red-50 text-[#111318] px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-colors"
-              >
-                Recharge Now
-                <ChevronRight className="h-4 w-4 text-[#E40000]" />
-              </Link>
-            </div>
+            <Link
+              to="/recharge?category=Mobile%20Prepaid"
+              className="self-start sm:self-center shrink-0 inline-flex items-center gap-1 rounded-full bg-white hover:bg-red-50 text-[#111318] px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-colors"
+            >
+              Recharge Now
+              <ChevronRight className="h-4 w-4 text-[#E40000]" />
+            </Link>
           </div>
 
           <div className="surface-card rounded-[20px] p-5 sm:p-6 space-y-4">
@@ -798,19 +780,8 @@ export default function HomePage({ meta }) {
                   <span className="h-9 w-9 rounded-full bg-white/18 flex items-center justify-center shrink-0">
                     <CreditCard className="h-4 w-4 text-white" />
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1 shadow-sm">
-                    {h.logoType === "assured" ? (
-                      <BAssuredLogo variant="primary" className="h-7 w-auto" />
-                    ) : h.logoType === "connect" ? (
-                      <BharatConnectLogo variant="primary" className="h-6 w-auto" />
-                    ) : (
-                      <>
-                        <BMnemonic variant="primary" className="h-4 w-auto" />
-                        <span className="text-[10px] font-extrabold tracking-wider text-[#111318]">
-                          {h.tag}
-                        </span>
-                      </>
-                    )}
+                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-white">
+                    {h.tag === "B-ASSURED" ? "VERIFIED" : h.tag}
                   </span>
                 </div>
 

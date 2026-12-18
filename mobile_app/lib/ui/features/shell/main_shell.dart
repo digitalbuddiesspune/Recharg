@@ -6,7 +6,7 @@ import '../../core/widgets/bottom_nav_bar.dart';
 import '../account/account_screen.dart';
 import '../history/history_screen.dart';
 import '../home/home_screen.dart';
-import '../recharge/recharge_flow_screen.dart';
+import '../recharge/recharge_bills_hub_screen.dart';
 import '../wallet/wallet_screen.dart';
 
 /// Mirrors DadapayApp's `MainTabs.tsx`:
@@ -80,7 +80,7 @@ class _MainShellState extends State<MainShell> {
   void _openQuickPay() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => RechargeFlowScreen(store: widget.store),
+        builder: (_) => RechargeBillsHubScreen(store: widget.store),
       ),
     );
   }

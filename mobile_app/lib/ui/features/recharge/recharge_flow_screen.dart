@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../data/models/bbps_models.dart';
 import '../../../data/repositories/bbps_repository.dart';
+import '../../../data/services/receipt_pdf_service.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/bharat_connect_marks.dart';
@@ -76,6 +77,9 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
   String? _validationRef;
   Map<String, dynamic>? _receipt;
 
+  String _flowStep = 'fetch'; // 'fetch' (c) -> 'confirm' (d) -> 'success' (e) -> 'receipt' (f)
+  String _selectedAmountOption = 'FULL';
+
   bool _loadingFetch = false;
   bool _loadingValidate = false;
   bool _loadingPay = false;
@@ -138,6 +142,8 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
       _fetchedBill = null;
       _ccf1Data = null;
       _validationRef = null;
+      _flowStep = 'fetch';
+      _selectedAmountOption = 'FULL';
       _errorMsg = null;
       _planTab = 'ALL';
       _selectedPlanId = null;
@@ -320,6 +326,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     final br = res.data!['billerResponse'];
     setState(() {
       _fetchedBill = res.data;
+      _selectedAmountOption = 'FULL';
       if (br is Map) {
         if (br['customerName'] != null) {
           _payerNameCtrl.text = br['customerName'].toString();
@@ -362,6 +369,39 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     setState(() {
       _validationRef = res.data?['approvalRefNo']?.toString() ?? 'VERIFIED';
     });
+  }
+
+  void _proceedToConfirm() {
+    final biller = _selectedBiller;
+    if (biller == null) {
+      setState(() => _errorMsg = 'Enter a mobile number or select a biller first.');
+      return;
+    }
+    final amt = double.tryParse(_amountCtrl.text.trim()) ?? 0;
+    if (amt <= 0) {
+      setState(() => _errorMsg = 'Please select a pack or enter a valid amount.');
+      return;
+    }
+    if (biller.isFetchMandatory && _fetchedBill == null) {
+      setState(() => _errorMsg = 'Please tap "Fetch My Bill" before proceeding.');
+      return;
+    }
+    setState(() {
+      _errorMsg = null;
+      _flowStep = 'confirm';
+    });
+  }
+
+  String get _primaryCustomerNumber {
+    final params = _buildInputParams();
+    for (final p in params) {
+      final val = (p['paramValue'] ?? '').trim();
+      if (val.isNotEmpty) return val;
+    }
+    final mob = _mobileCtrl.text.trim();
+    if (mob.isNotEmpty) return mob;
+    final payerMob = _payerMobileCtrl.text.trim();
+    return payerMob.isNotEmpty ? payerMob : '—';
   }
 
   Future<void> _handlePay() async {
@@ -455,6 +495,9 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     final billDate = (br is Map ? br['billDate'] : null)?.toString() ??
         res.data?['respBillDate']?.toString() ??
         '—';
+    final billPeriod = (br is Map ? br['billPeriod'] : null)?.toString() ??
+        res.data?['respBillPeriod']?.toString() ??
+        '—';
     final dueDate = (br is Map ? br['dueDate'] : null)?.toString() ??
         res.data?['respDueDate']?.toString() ??
         '—';
@@ -480,11 +523,13 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
         'billerCategory': biller.billerCategory,
         'paymentMode': _paymentMode,
         'paymentChannel': 'MOB',
+        'customerNumber': _primaryCustomerNumber,
         'registeredMobile': _payerMobileCtrl.text.trim().isNotEmpty
             ? _payerMobileCtrl.text.trim()
             : _mobileCtrl.text.trim(),
         'billNumber': billNumber,
         'billDate': billDate,
+        'billPeriod': billPeriod,
         'dueDate': dueDate,
         'ccfTotalPaise': respCcfPaise,
         'baseCcfPaise': baseCcfPaise,
@@ -493,6 +538,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
         'submittedInputParams': _buildInputParams(),
         'paidAt': formatShortDateTime(DateTime.now()),
       };
+      _flowStep = 'success';
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -510,8 +556,14 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_receipt != null) {
+    if (_receipt != null && _flowStep == 'success') {
+      return _buildPaymentSuccessScreen();
+    }
+    if (_receipt != null && _flowStep == 'receipt') {
       return _buildReceiptScreen();
+    }
+    if (_flowStep == 'confirm' && _selectedBiller != null) {
+      return _buildBillConfirmScreen();
     }
 
     final biller = _selectedBiller;
@@ -1376,21 +1428,10 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              onPressed: _loadingPay ? null : _handlePay,
-              icon: _loadingPay
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Icon(Icons.lock_rounded, size: 17),
+              onPressed: _proceedToConfirm,
+              icon: const Icon(Icons.arrow_forward_rounded, size: 17),
               label: Text(
-                _loadingPay
-                    ? 'PROCESSING PAYMENT...'
-                    : 'PAY ${formatInr(payable)} NOW',
+                'PROCEED TO CONFIRM ${formatInr(payable)}',
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
@@ -1404,88 +1445,201 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     );
   }
 
+  /// Screen (c): Fetched Bill Card displaying all 12 requested fields (a–l)
   Widget _buildFetchedBillBanner(Map br) {
+    final biller = _selectedBiller;
     final paise = int.tryParse(br['billAmount']?.toString() ?? '0') ?? 0;
+    final ccfRupees = (_ccf1Data?['finalCCF1Rupees'] as num?)?.toDouble() ?? 0.0;
+    final amtRupees = double.tryParse(_amountCtrl.text.trim()) ?? (paise / 100);
+    final totalRupees =
+        (_ccf1Data?['totalPayableRupees'] as num?)?.toDouble() ??
+        (amtRupees + ccfRupees);
+
+    final rawOpts = (br['amountOptions'] as List?) ?? const [];
+    final amountOptions = <Map<String, dynamic>>[
+      {'key': 'FULL', 'label': 'Bill Amount (Full Due)', 'paise': paise},
+      for (var i = 0; i < rawOpts.length; i++)
+        if (rawOpts[i] is Map)
+          {
+            'key': 'OPT_$i',
+            'label':
+                (rawOpts[i]['amountName'] ?? 'Option ${i + 1}').toString(),
+            'paise':
+                int.tryParse(rawOpts[i]['amountValue']?.toString() ?? '0') ?? 0,
+          },
+    ];
+    final isCreditCard = biller?.isCreditCard ?? false;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: RechargColors.successBg,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: RechargColors.success.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: RechargColors.line),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          _ReceiptRow('Biller Name', biller?.billerName ?? '—'),
+          _ReceiptRow(
+            'Customer Name',
+            (br['customerName'] ?? _payerNameCtrl.text).toString(),
+          ),
+          _ReceiptRow('Customer Number', _primaryCustomerNumber, mono: true),
+          _ReceiptRow('Bill Date', (br['billDate'] ?? '—').toString(), mono: true),
+          _ReceiptRow('Bill Period', (br['billPeriod'] ?? '—').toString()),
+          _ReceiptRow(
+            'Bill Number',
+            (br['billNumber'] ?? '—').toString(),
+            mono: true,
+          ),
+          _ReceiptRow('Due Date', (br['dueDate'] ?? '—').toString(), mono: true),
+          _ReceiptRow('Bill Amount', formatPaise(paise)),
+          _ReceiptRow(
+            'Customer Convenience Fees',
+            '₹${ccfRupees.toStringAsFixed(2)}',
+          ),
+          _ReceiptRow('Total Amount', '₹${totalRupees.toStringAsFixed(2)}'),
+          const Divider(height: 16, color: RechargColors.line),
+          const Text(
+            'Payment Mode',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: RechargColors.text,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: _paymentModes.map((m) {
+              final disabled =
+                  isCreditCard && (m.id == 'Credit Card' || m.id == 'Wallet');
+              final active = _paymentMode == m.id;
+              return GestureDetector(
+                onTap: disabled
+                    ? null
+                    : () => setState(() {
+                        _paymentMode = m.id;
+                        _payerAcctCtrl.text = m.placeholder;
+                      }),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: disabled
+                        ? RechargColors.surface2
+                        : active
+                        ? RechargColors.crimsonTint
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: active ? RechargColors.crimson : RechargColors.line,
+                    ),
+                  ),
+                  child: Text(
+                    m.label,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: disabled
+                          ? RechargColors.textMute
+                          : active
+                          ? RechargColors.crimson
+                          : RechargColors.text,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Multiple Amount Option',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: RechargColors.text,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (final opt in amountOptions)
+            GestureDetector(
+              onTap: () {
+                final optPaise = opt['paise'] as int;
+                setState(() {
+                  _selectedAmountOption = opt['key'] as String;
+                  _amountCtrl.text = (optPaise / 100).toStringAsFixed(2);
+                });
+                _recomputeCcf1();
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: _selectedAmountOption == opt['key']
+                      ? RechargColors.crimsonTint
+                      : RechargColors.bg,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: _selectedAmountOption == opt['key']
+                        ? RechargColors.crimson
+                        : RechargColors.line,
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'Customer Name',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: RechargColors.textDim,
-                      ),
+                    Row(
+                      children: [
+                        Icon(
+                          _selectedAmountOption == opt['key']
+                              ? Icons.radio_button_checked_rounded
+                              : Icons.radio_button_off_rounded,
+                          size: 16,
+                          color: _selectedAmountOption == opt['key']
+                              ? RechargColors.crimson
+                              : RechargColors.textMute,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          opt['label'] as String,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: RechargColors.text,
+                          ),
+                        ),
+                      ],
                     ),
                     Text(
-                      (br['customerName'] ?? 'Verified Customer').toString(),
+                      formatPaise(opt['paise'] as int),
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w800,
-                        color: RechargColors.text,
+                        fontFamily: 'monospace',
                       ),
                     ),
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  const Text(
-                    'Total Bill Due',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: RechargColors.textDim,
-                    ),
-                  ),
-                  Text(
-                    formatPaise(paise),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      color: RechargColors.success,
-                    ),
-                  ),
-                ],
+            ),
+          if (amountOptions.length <= 1)
+            Text(
+              biller?.billerPaymentExactness == 'Exact'
+                  ? 'Only exact bill amount payment is permitted by this biller.'
+                  : 'You can also edit the Amount field below for custom payment.',
+              style: const TextStyle(
+                fontSize: 11,
+                color: RechargColors.textMute,
               ),
-            ],
-          ),
-          const Divider(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Bill #${br['billNumber'] ?? '—'}',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontFamily: 'monospace',
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                'Due: ${br['dueDate'] ?? '—'}',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: RechargColors.crimson,
-                ),
-              ),
-            ],
-          ),
+            ),
         ],
       ),
     );
@@ -1755,10 +1909,561 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     );
   }
 
-  /// Stage 3: Official Bharat Connect "B Assured" confirmation screen &
-  /// digital receipt on a pure white background with biller logo top-left
-  /// (~25 px), B Assured logo top-right (~40 px), mandatory B-Connect Txn ID
-  /// & CCF fields, and MOGO sonic branding replay.
+  /// Screen (j): Payment Successful SMS preview dialog
+  void _showPaymentSmsDialog(Map<String, dynamic> r) {
+    final respAmt = int.tryParse(r['respAmount']?.toString() ?? '0') ?? 0;
+    final ccfTotal =
+        int.tryParse(
+          (r['ccfTotalPaise'] ?? r['custConvFee'] ?? '0').toString(),
+        ) ??
+        0;
+    final grandTotal = respAmt + ccfTotal;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.sms_rounded, color: RechargColors.crimson, size: 20),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Payment Successful SMS',
+                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
+        content: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: RechargColors.bg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: RechargColors.line),
+          ),
+          child: Text(
+            'From: BH-BCONCT\nTo: +91 ${r['registeredMobile'] ?? '—'}\n\n'
+            'Dear Customer, your Bharat Connect payment of ${formatPaise(grandTotal)} '
+            'towards ${r['billerName'] ?? ''} (${r['customerNumber'] ?? '—'}) is '
+            'SUCCESSFUL on ${r['paidAt'] ?? ''}.\n\n'
+            'B-Connect Txn ID: ${r['txnRefId'] ?? ''}\n'
+            'Approval Ref: ${r['approvalRefNumber'] ?? '—'}\n'
+            'CCF: ${formatPaise(ccfTotal)}\n\n'
+            'Thank you for paying with Recharg.',
+            style: const TextStyle(fontSize: 12.5, height: 1.45),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Screen (d): Bill Confirmation with single Bharat Connect logo at top-right
+  Widget _buildBillConfirmScreen() {
+    final biller = _selectedBiller!;
+    final br = _fetchedBill?['billerResponse'] as Map?;
+    final amtRupees = double.tryParse(_amountCtrl.text.trim()) ?? 0;
+    final ccfRupees = (_ccf1Data?['finalCCF1Rupees'] as num?)?.toDouble() ?? 0.0;
+    final totalRupees =
+        (_ccf1Data?['totalPayableRupees'] as num?)?.toDouble() ??
+        (amtRupees + ccfRupees);
+
+    return Scaffold(
+      backgroundColor: RechargColors.bg,
+      appBar: AppBar(
+        backgroundColor: RechargColors.surface,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: _loadingPay
+              ? null
+              : () => setState(() => _flowStep = 'fetch'),
+        ),
+        title: const Text(
+          'Bill Confirmation',
+          style: TextStyle(
+            fontSize: 16.5,
+            fontWeight: FontWeight.w800,
+            color: RechargColors.text,
+          ),
+        ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 14),
+            child: Center(child: BharatConnectLogoMark(height: 28)),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 110),
+        children: [
+          if (_errorMsg != null) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: RechargColors.dangerBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: RechargColors.crimsonBorder),
+              ),
+              child: Text(
+                _errorMsg!,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: RechargColors.crimsonDark,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: RechargColors.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    OperatorBadge(
+                      billerId: biller.billerId,
+                      name: biller.billerName,
+                      size: 38,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            biller.billerCategory,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: RechargColors.textMute,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            biller.billerName,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: RechargColors.text,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 22, color: RechargColors.line),
+                _ReceiptRow('Biller Name', biller.billerName),
+                _ReceiptRow(
+                  'Customer Name',
+                  (br?['customerName'] ?? _payerNameCtrl.text).toString(),
+                ),
+                _ReceiptRow(
+                  'Customer Number',
+                  _primaryCustomerNumber,
+                  mono: true,
+                ),
+                if (br != null) ...[
+                  _ReceiptRow(
+                    'Bill Number',
+                    (br['billNumber'] ?? '—').toString(),
+                    mono: true,
+                  ),
+                  _ReceiptRow(
+                    'Bill Date',
+                    (br['billDate'] ?? '—').toString(),
+                    mono: true,
+                  ),
+                  _ReceiptRow(
+                    'Bill Period',
+                    (br['billPeriod'] ?? '—').toString(),
+                  ),
+                  _ReceiptRow(
+                    'Due Date',
+                    (br['dueDate'] ?? '—').toString(),
+                    mono: true,
+                  ),
+                ],
+                _ReceiptRow('Payment Mode', _paymentMode),
+                _ReceiptRow(
+                  'Payment Account',
+                  _payerAcctCtrl.text.trim(),
+                  mono: true,
+                ),
+                _ReceiptRow(
+                  'Receipt Mobile',
+                  _payerMobileCtrl.text.trim(),
+                  mono: true,
+                ),
+                const Divider(height: 18, color: RechargColors.line),
+                _ReceiptRow('Bill Amount', '₹${amtRupees.toStringAsFixed(2)}'),
+                _ReceiptRow(
+                  'Customer Convenience Fees (CCF)',
+                  '₹${ccfRupees.toStringAsFixed(2)}',
+                ),
+                _ReceiptRow(
+                  'Total Amount Payable',
+                  '₹${totalRupees.toStringAsFixed(2)}',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: const BoxDecoration(
+            color: RechargColors.surface,
+            border: Border(top: BorderSide(color: RechargColors.line)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: _loadingPay
+                      ? null
+                      : () => setState(() => _flowStep = 'fetch'),
+                  child: const Text('Edit'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 5,
+                child: SizedBox(
+                  height: 50,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: RechargColors.ink,
+                      disabledBackgroundColor: RechargColors.textMute,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: _loadingPay ? null : _handlePay,
+                    icon: _loadingPay
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.lock_rounded, size: 17),
+                    label: Text(
+                      _loadingPay
+                          ? 'PROCESSING...'
+                          : 'CONFIRM & PAY ${formatInr(totalRupees)}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Card top header row: Biller logo on top-left and B Assured logo
+  /// on top-right inside the Payment Successful / Bill Receipt card.
+  Widget _buildStage3CardHeader({
+    required String billerId,
+    required String billerName,
+    required String billerCategory,
+  }) {
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            OperatorBadge(
+              billerId: billerId,
+              name: billerName,
+              size: 30,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    billerName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: RechargColors.text,
+                    ),
+                  ),
+                  Text(
+                    billerCategory,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: RechargColors.textMute,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            const BAssuredLogoMark(height: 44),
+          ],
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 14),
+          child: Divider(height: 1, color: RechargColors.line),
+        ),
+      ],
+    );
+  }
+
+  /// Screen (e): Bill Payment Successful (Biller logo top-left & B Assured top-right inside card)
+  Widget _buildPaymentSuccessScreen() {
+    final r = _receipt!;
+    final respAmt = int.tryParse(r['respAmount']?.toString() ?? '0') ?? 0;
+    final ccfTotal =
+        int.tryParse(
+          (r['ccfTotalPaise'] ?? r['custConvFee'] ?? '0').toString(),
+        ) ??
+        0;
+    final grandTotal = respAmt + ccfTotal;
+    final txnRef = (r['txnRefId'] ?? '').toString();
+    final billerId = (r['billerId'] ?? '').toString();
+    final billerName = (r['billerName'] ?? '').toString();
+    final billerCategory = (r['billerCategory'] ?? '').toString();
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: RechargColors.line),
+                boxShadow: [
+                  BoxShadow(
+                    color: RechargColors.ink.withValues(alpha: 0.04),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  _buildStage3CardHeader(
+                    billerId: billerId,
+                    billerName: billerName,
+                    billerCategory: billerCategory,
+                  ),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: RechargColors.success,
+                    ),
+                    child: const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Bill Payment Successful',
+                    style: TextStyle(
+                      color: RechargColors.text,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    (r['paidAt'] ?? '').toString(),
+                    style: const TextStyle(
+                      color: RechargColors.textMute,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    formatPaise(grandTotal),
+                    style: const TextStyle(
+                      color: RechargColors.success,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: RechargColors.successBg,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'STATUS: SUCCESS',
+                      style: TextStyle(
+                        color: RechargColors.success,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Divider(height: 1, color: RechargColors.line),
+                  ),
+                  _ReceiptRow('B-Connect Txn ID', txnRef, mono: true),
+                  _ReceiptRow(
+                    'Approval Ref No.',
+                    (r['approvalRefNumber'] ?? '—').toString(),
+                    mono: true,
+                  ),
+                  _ReceiptRow(
+                    'Customer Number',
+                    (r['customerNumber'] ?? '—').toString(),
+                    mono: true,
+                  ),
+                  _ReceiptRow(
+                    'Customer Convenience Fee',
+                    formatPaise(ccfTotal),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: RechargColors.ink,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: () {
+                  setState(() => _flowStep = 'receipt');
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (_receiptScrollCtrl.hasClients) {
+                      _receiptScrollCtrl.animateTo(
+                        0,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutCubic,
+                      );
+                    }
+                  });
+                },
+                icon: const Icon(Icons.receipt_long_rounded, size: 18),
+                label: const Text(
+                  'VIEW BILL RECEIPT',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            _buildDownloadReceiptButton(r),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _showPaymentSmsDialog(r),
+                    icon: const Icon(
+                      Icons.sms_rounded,
+                      size: 16,
+                      color: RechargColors.crimson,
+                    ),
+                    label: const Text('Payment SMS'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: playBharatConnectMogoSound,
+                    icon: const Icon(
+                      Icons.volume_up_rounded,
+                      size: 16,
+                      color: RechargColors.crimson,
+                    ),
+                    label: const Text('Replay Chime'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDownloadReceiptButton(Map<String, dynamic> r) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: () => _downloadReceiptPdf(r),
+        icon: const Icon(
+          Icons.download_rounded,
+          size: 18,
+          color: RechargColors.crimson,
+        ),
+        label: const Text('Download Receipt (PDF)'),
+      ),
+    );
+  }
+
+  Future<void> _downloadReceiptPdf(Map<String, dynamic> r) async {
+    try {
+      await ReceiptPdfService.downloadReceipt(r);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not generate receipt PDF: $e'),
+        ),
+      );
+    }
+  }
+
+  /// Screen (f): Bill Receipt (Biller logo top-left & B Assured top-right inside receipt card)
   Widget _buildReceiptScreen() {
     final r = _receipt!;
     final respAmt = int.tryParse(r['respAmount']?.toString() ?? '0') ?? 0;
@@ -1775,6 +2480,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     final txnRef = (r['txnRefId'] ?? '').toString();
     final billerId = (r['billerId'] ?? '').toString();
     final billerName = (r['billerName'] ?? '').toString();
+    final billerCategory = (r['billerCategory'] ?? '').toString();
     final submittedParams =
         (r['submittedInputParams'] as List?)?.whereType<Map>().toList() ??
         const [];
@@ -1785,277 +2491,203 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => setState(() => _flowStep = 'success'),
+        ),
         title: const Text(
-          'Payment Confirmation',
+          'Bill Receipt',
           style: TextStyle(
             fontSize: 16.5,
             fontWeight: FontWeight.w800,
             color: RechargColors.text,
           ),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Replay Bharat Connect Chime',
-            onPressed: playBharatConnectMogoSound,
-            icon: const Icon(
-              Icons.volume_up_rounded,
-              color: RechargColors.crimson,
-            ),
-          ),
-        ],
       ),
       body: ListView(
         key: ValueKey('receipt_$txnRef'),
         controller: _receiptScrollCtrl,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          // Pure white confirmation & receipt sheet per Stage 3 guidelines
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: RechargColors.line),
-              boxShadow: [
-                BoxShadow(
-                  color: RechargColors.ink.withValues(alpha: 0.05),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Row: Biller Logo top-left (~25px) & B Assured Logo top-right (~40px) on pure white
+                _buildStage3CardHeader(
+                  billerId: billerId,
+                  billerName: billerName,
+                  billerCategory: billerCategory,
+                ),
+                const Text(
+                  'BHARAT CONNECT DIGITAL RECEIPT',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.9,
+                    color: RechargColors.textMute,
+                  ),
+                ),
+                      const SizedBox(height: 10),
+                      _ReceiptRow('B-Connect Txn ID', txnRef, mono: true),
+                      _ReceiptRow(
+                        'Approval Ref No.',
+                        (r['approvalRefNumber'] ?? '—').toString(),
+                        mono: true,
+                      ),
+                      _ReceiptRow('Biller Name', billerName),
+                      _ReceiptRow(
+                        'Customer Name',
+                        (r['respCustomerName'] ?? _payerNameCtrl.text).toString(),
+                      ),
+                      for (final p in submittedParams)
+                        _ReceiptRow(
+                          (p['paramName'] ?? 'Customer Number').toString(),
+                          (p['paramValue'] ?? '—').toString(),
+                          mono: true,
+                        ),
+                      _ReceiptRow(
+                        'Registered Mobile',
+                        (r['registeredMobile'] ?? '—').toString(),
+                        mono: true,
+                      ),
+                      _ReceiptRow(
+                        'Bill Number',
+                        (r['billNumber'] ?? '—').toString(),
+                        mono: true,
+                      ),
+                      _ReceiptRow(
+                        'Bill Date',
+                        (r['billDate'] ?? '—').toString(),
+                        mono: true,
+                      ),
+                      _ReceiptRow(
+                        'Bill Period',
+                        (r['billPeriod'] ?? '—').toString(),
+                      ),
+                      _ReceiptRow(
+                        'Bill Due Date',
+                        (r['dueDate'] ?? '—').toString(),
+                        mono: true,
+                      ),
+                      _ReceiptRow(
+                        'Payment Mode',
+                        (r['paymentMode'] ?? '').toString(),
+                      ),
+                      _ReceiptRow(
+                        'Payment Channel',
+                        (r['paymentChannel'] ?? 'MOB').toString(),
+                        mono: true,
+                      ),
+                      const Divider(height: 14, color: RechargColors.line),
+                      _ReceiptRow('Bill Amount', formatPaise(respAmt)),
+                      _ReceiptRow(
+                        'Consumer Convenience Fee (CCF)',
+                        formatPaise(baseCcf),
+                      ),
+                      if (gstPaise > 0)
+                        _ReceiptRow('GST on CCF', formatPaise(gstPaise)),
+                      _ReceiptRow('Total Amount', formatPaise(grandTotal)),
+                      _ReceiptRow('Date & Time', (r['paidAt'] ?? '').toString()),
+                      _ReceiptRow(
+                        'Status',
+                        (r['txnStatus'] ?? 'SUCCESS').toString(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _buildDownloadReceiptButton(r),
+                const SizedBox(height: 10),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    OperatorBadge(
-                      billerId: billerId,
-                      name: billerName,
-                      size: 28,
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            billerName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                              color: RechargColors.text,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: txnRef));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('B-Connect Txn ID copied'),
                             ),
-                          ),
-                          Text(
-                            (r['billerCategory'] ?? '').toString(),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: RechargColors.textMute,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                          );
+                        },
+                        icon: const Icon(Icons.copy_rounded, size: 16),
+                        label: const Text('Copy Txn ID'),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    const BAssuredLogoMark(height: 44),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _showPaymentSmsDialog(r),
+                        icon: const Icon(Icons.sms_rounded, size: 16),
+                        label: const Text('Payment SMS'),
+                      ),
+                    ),
                   ],
                 ),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 14),
-                  child: Divider(height: 1, color: RechargColors.line),
-                ),
-
-                // Payment Successful centerpiece on clean white background
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: RechargColors.success,
-                  ),
-                  child: const Icon(
-                    Icons.check_rounded,
-                    color: Colors.white,
-                    size: 30,
-                  ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: playBharatConnectMogoSound,
+                        icon: const Icon(
+                          Icons.volume_up_rounded,
+                          size: 16,
+                          color: RechargColors.crimson,
+                        ),
+                        label: const Text('Replay Chime'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => SupportScreen(
+                              store: widget.store,
+                              initialTxnRefId: txnRef,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.support_agent_rounded, size: 16),
+                        label: const Text('Need Help?'),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Payment Successful',
-                  style: TextStyle(
-                    color: RechargColors.text,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  (r['paidAt'] ?? '').toString(),
-                  style: const TextStyle(
-                    color: RechargColors.textMute,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  formatPaise(grandTotal),
-                  style: const TextStyle(
-                    color: RechargColors.success,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: RechargColors.successBg,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'STATUS: ${(r['txnStatus'] ?? 'SUCCESS').toString()}',
-                    style: const TextStyle(
-                      color: RechargColors.success,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Divider(height: 1, color: RechargColors.line),
-                ),
-
-                // Mandatory & Standard Bharat Connect Online Receipt Fields
-                _ReceiptRow('B-Connect Txn ID', txnRef, mono: true),
-                _ReceiptRow(
-                  'Approval Ref No.',
-                  (r['approvalRefNumber'] ?? '—').toString(),
-                  mono: true,
-                ),
-                _ReceiptRow('Biller Name', billerName),
-                for (final p in submittedParams)
-                  _ReceiptRow(
-                    (p['paramName'] ?? 'Consumer No.').toString(),
-                    (p['paramValue'] ?? '—').toString(),
-                    mono: true,
-                  ),
-                _ReceiptRow(
-                  'Registered Mobile',
-                  (r['registeredMobile'] ?? '—').toString(),
-                  mono: true,
-                ),
-                _ReceiptRow(
-                  'Bill Number',
-                  (r['billNumber'] ?? '—').toString(),
-                  mono: true,
-                ),
-                _ReceiptRow(
-                  'Bill Date',
-                  (r['billDate'] ?? '—').toString(),
-                  mono: true,
-                ),
-                _ReceiptRow(
-                  'Bill Due Date',
-                  (r['dueDate'] ?? '—').toString(),
-                  mono: true,
-                ),
-                _ReceiptRow(
-                  'Payment Mode',
-                  (r['paymentMode'] ?? '').toString(),
-                ),
-                _ReceiptRow(
-                  'Payment Channel',
-                  (r['paymentChannel'] ?? 'MOB').toString(),
-                  mono: true,
-                ),
-                const Divider(height: 14, color: RechargColors.line),
-                _ReceiptRow('Bill Amount', formatPaise(respAmt)),
-                _ReceiptRow(
-                  'Consumer Convenience Fee (CCF)',
-                  formatPaise(baseCcf),
-                ),
-                if (gstPaise > 0) _ReceiptRow('GST on CCF', formatPaise(gstPaise)),
-                _ReceiptRow('Total Amount', formatPaise(grandTotal)),
-                _ReceiptRow('Date & Time', (r['paidAt'] ?? '').toString()),
-                _ReceiptRow(
-                  'Status',
-                  (r['txnStatus'] ?? 'SUCCESS').toString(),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: txnRef));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('B-Connect Txn ID copied'),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.copy_rounded, size: 16),
-                  label: const Text('Copy Txn ID'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => SupportScreen(
-                        store: widget.store,
-                        initialTxnRefId: txnRef,
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: RechargColors.crimson,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
+                    onPressed: () {
+                      setState(() {
+                        _receipt = null;
+                        _fetchedBill = null;
+                        _flowStep = 'fetch';
+                      });
+                    },
+                  child: const Text(
+                    'MAKE ANOTHER PAYMENT',
+                    style: TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  icon: const Icon(Icons.support_agent_rounded, size: 16),
-                  label: const Text('Need Help?'),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: RechargColors.crimson,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: () {
-                setState(() {
-                  _receipt = null;
-                  _fetchedBill = null;
-                });
-              },
-              child: const Text(
-                'MAKE ANOTHER PAYMENT',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+        );
   }
 }
 

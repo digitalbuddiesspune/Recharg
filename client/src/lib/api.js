@@ -38,8 +38,11 @@ export const portalApi = {
     request("/transaction-status", { method: "POST", body: JSON.stringify(body) }),
   registerComplaint: (body) =>
     request("/complaints/register", { method: "POST", body: JSON.stringify(body) }),
-  trackComplaint: (complaintId) =>
-    request("/complaints/track", { method: "POST", body: JSON.stringify({ complaintId }) }),
+  trackComplaint: (complaintId, complaintType = "Transaction") =>
+    request("/complaints/track", {
+      method: "POST",
+      body: JSON.stringify({ complaintType, complaintId }),
+    }),
   listComplaints: () => request("/complaints"),
   enquireWallet: (body) =>
     request("/deposit-enquiry", { method: "POST", body: JSON.stringify(body) }),
