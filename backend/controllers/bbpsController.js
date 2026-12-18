@@ -344,12 +344,6 @@ export async function fetchBill(req, res) {
     if (!INIT_CHANNELS.includes(initChannel)) {
       errors.push({ errorCode: "E011", errorMessage: `Unsupported initChannel: ${initChannel}` });
     }
-    if ((initChannel === "MOB" || initChannel === "MOBB") && (!agentDeviceInfo.imei || !agentDeviceInfo.os || !agentDeviceInfo.app)) {
-      errors.push({ errorCode: "E012", errorMessage: "For MOB/MOBB channel, IP, IMEI, OS, and App parameters are mandatory." });
-    }
-    if ((initChannel === "INT" || initChannel === "INTB") && (!agentDeviceInfo.ip || !agentDeviceInfo.mac)) {
-      errors.push({ errorCode: "E013", errorMessage: "For INT/INTB channel, IP and MAC parameters are mandatory." });
-    }
 
     if (errors.length > 0) {
       return res.status(400).json({ responseCode: "001", errorInfo: errors });

@@ -294,6 +294,19 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
     }
   }
 
+  Map<String, String> _buildAgentDeviceInfo() {
+    final os = Theme.of(context).platform == TargetPlatform.iOS
+        ? 'ios'
+        : 'android';
+    return {
+      'initChannel': 'MOB',
+      'ip': '192.168.1.45',
+      'imei': '356938035643809',
+      'os': os,
+      'app': 'recharg-bbps',
+    };
+  }
+
   Future<void> _handleFetchBill() async {
     final biller = _selectedBiller;
     if (biller == null) return;
@@ -304,11 +317,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
 
     final res = await widget.store.api.fetchBill({
       'billerId': biller.billerId,
-      'agentDeviceInfo': {
-        'initChannel': 'MOB',
-        'ip': '192.168.1.45',
-        'mac': '01-23-45-67-89-AB',
-      },
+      'agentDeviceInfo': _buildAgentDeviceInfo(),
       'customerInfo': {
         'customerMobile': _payerMobileCtrl.text.trim(),
         'customerEmail': _payerEmailCtrl.text.trim(),
@@ -449,11 +458,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
         'requestId': _fetchedBill!['requestId'],
       'billerId': biller.billerId,
       'flowType': 'B2C',
-      'agentDeviceInfo': {
-        'initChannel': 'MOB',
-        'ip': '192.168.1.45',
-        'mac': '01-23-45-67-89-AB',
-      },
+      'agentDeviceInfo': _buildAgentDeviceInfo(),
       'customerInfo': {
         'customerMobile': _payerMobileCtrl.text.trim(),
         'customerEmail': _payerEmailCtrl.text.trim(),
