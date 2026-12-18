@@ -40,7 +40,7 @@ export function BharatConnectLogo({ variant = "primary", className = "h-8 w-auto
   );
 }
 
-export function BAssuredLogo({ variant = "primary", className = "h-11 w-auto" }) {
+export function BAssuredLogo({ variant = "primary", className = "h-16 w-auto" }) {
   return (
     <img
       src={variant === "reverse" ? "/brand/b-assured-reverse.svg" : "/brand/b-assured.svg"}

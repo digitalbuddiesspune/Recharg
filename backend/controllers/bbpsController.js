@@ -769,6 +769,69 @@ export async function listTransactions(req, res) {
   }
 }
 
+// In-memory short-lived OTP store for Transaction Status search by Mobile + Date Range
+const TXN_SEARCH_OTP_STORE = new Map();
+const OTP_TTL_MS = 5 * 60 * 1000;
+
+// POST /api/bbps/transaction-status/send-otp
+export async function sendTxnSearchOtp(req, res) {
+  try {
+    const mobile = String(req.body?.mobile || "").trim();
+    if (!/^\d{10}$/.test(mobile)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Please enter a valid 10-digit mobile number.",
+      });
+    }
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    const expiresAt = Date.now() + OTP_TTL_MS;
+    TXN_SEARCH_OTP_STORE.set(mobile, { otp, expiresAt });
+
+    const cfg = getBbpsConfig();
+    res.json({
+      ok: true,
+      mobile,
+      expiresInSeconds: 300,
+      message: `OTP generated for ${mobile}.`,
+      ...(cfg.mode !== "live" ? { demoOtp: otp } : {}),
+    });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+}
+
+// POST /api/bbps/transaction-status/verify-otp
+export async function verifyTxnSearchOtp(req, res) {
+  try {
+    const mobile = String(req.body?.mobile || "").trim();
+    const otp = String(req.body?.otp || "").trim();
+    if (!/^\d{10}$/.test(mobile) || !/^\d{4,6}$/.test(otp)) {
+      return res.status(400).json({
+        ok: false,
+        error: "Valid 10-digit mobile number and OTP are required.",
+      });
+    }
+    const entry = TXN_SEARCH_OTP_STORE.get(mobile);
+    if (!entry || Date.now() > entry.expiresAt) {
+      TXN_SEARCH_OTP_STORE.delete(mobile);
+      return res.status(400).json({
+        ok: false,
+        error: "OTP expired or not generated. Please generate a new OTP.",
+      });
+    }
+    if (entry.otp !== otp) {
+      return res.status(400).json({
+        ok: false,
+        error: "Invalid OTP. Please check and try again.",
+      });
+    }
+    TXN_SEARCH_OTP_STORE.delete(mobile);
+    res.json({ ok: true, verified: true, mobile });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: error.message });
+  }
+}
+
 // 4. TRANSACTION STATUS API — Page 46
 // POST /api/bbps/transaction-status
 export async function checkTransactionStatus(req, res) {

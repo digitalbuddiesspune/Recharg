@@ -36,6 +36,16 @@ export const portalApi = {
   listTransactions: (limit = 50) => request(`/transactions?limit=${limit}`),
   trackTransaction: (body) =>
     request("/transaction-status", { method: "POST", body: JSON.stringify(body) }),
+  sendTxnSearchOtp: (mobile) =>
+    request("/transaction-status/send-otp", {
+      method: "POST",
+      body: JSON.stringify({ mobile }),
+    }),
+  verifyTxnSearchOtp: (mobile, otp) =>
+    request("/transaction-status/verify-otp", {
+      method: "POST",
+      body: JSON.stringify({ mobile, otp }),
+    }),
   registerComplaint: (body) =>
     request("/complaints/register", { method: "POST", body: JSON.stringify(body) }),
   trackComplaint: (complaintId, complaintType = "Transaction") =>

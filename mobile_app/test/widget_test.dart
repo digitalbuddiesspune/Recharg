@@ -13,6 +13,6 @@ void main() {
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Wallet'), findsOneWidget);
     expect(find.text('Account'), findsOneWidget);
-    expect(find.text('Pay'), findsOneWidget);
+    expect(find.text('Pay Bills'), findsOneWidget);
   });
 }

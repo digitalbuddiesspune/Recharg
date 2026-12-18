@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, RefreshCw, LifeBuoy, CheckCircle2, AlertCircle, RotateCcw } from "lucide-react";
+import { RefreshCw, LifeBuoy, RotateCcw } from "lucide-react";
 import { portalApi, formatRupeesFromPaise } from "../lib/api";
 import OperatorLogo from "../components/OperatorLogo";
 import { BharatConnectLogo } from "../components/BharatConnectMarks";
-
-const INPUT_CLS =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400";
+import TransactionSearchSection from "../components/TransactionSearchSection";
 
 const STATUS_BADGE = {
   SUCCESS: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -16,18 +14,7 @@ const STATUS_BADGE = {
 };
 
 export default function PaymentsPage() {
-  const today = new Date().toISOString().slice(0, 10);
-  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
-
-  const [mode, setMode] = useState("TRANS_REF_ID");
-  const [queryVal, setQueryVal] = useState("");
-  const [fromDate, setFromDate] = useState(weekAgo);
-  const [toDate, setToDate] = useState(today);
-
   const [transactions, setTransactions] = useState([]);
-  const [trackResults, setTrackResults] = useState(null);
-  const [notice, setNotice] = useState(null);
-  const [loading, setLoading] = useState(false);
 
   async function loadTransactions() {
     const res = await portalApi.listTransactions(50);
@@ -37,33 +24,6 @@ export default function PaymentsPage() {
   useEffect(() => {
     loadTransactions();
   }, []);
-
-  async function handleTrack(e) {
-    e.preventDefault();
-    setLoading(true);
-    setNotice(null);
-    const res = await portalApi.trackTransaction({
-      trackingType: mode,
-      trackingValue: queryVal.trim(),
-      ...(mode === "MOBILE_NO" ? { fromDate, toDate } : {}),
-    });
-    setLoading(false);
-
-    if (!res.ok || res.data.responseCode !== "000") {
-      setTrackResults([]);
-      setNotice({
-        type: "error",
-        text: res.data.errorInfo?.[0]?.errorMessage || "No matching payment found.",
-      });
-      return;
-    }
-
-    setTrackResults(res.data.txnList || []);
-    setNotice({
-      type: "success",
-      text: `Found ${res.data.txnList?.length || 0} matching payment record(s).`,
-    });
-  }
 
   const totalSpentPaise = transactions
     .filter((t) => t.txnStatus !== "FAILURE")
@@ -84,7 +44,7 @@ export default function PaymentsPage() {
                 BBPS PAYMENTS OVERVIEW
               </p>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111318]">
-                My Payments &amp; Order Tracking
+                Transaction History
               </h1>
               <p className="text-xs sm:text-sm text-slate-600">
                 Track any recharge or bill payment in real time, repeat orders, or report an issue.
@@ -120,136 +80,7 @@ export default function PaymentsPage() {
       </div>
 
       {/* Track Payment Search Box (single Bharat Connect logo stays at top-right of screen hero) */}
-      <section className="surface-card rounded-[20px] p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-            Transaction Status Query
-          </h2>
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
-            {[
-              { id: "TRANS_REF_ID", label: "By Transaction ID" },
-              { id: "MOBILE_NO", label: "By Mobile Number" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMode(tab.id)}
-                className={`rounded-md px-3 py-1 font-semibold transition-colors ${
-                  mode === tab.id ? "bg-white text-[#E40000] shadow-2xs" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <search>
-          <form onSubmit={handleTrack} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div className={mode === "MOBILE_NO" ? "sm:col-span-5" : "sm:col-span-9"}>
-              <label htmlFor="track-input" className="block text-xs font-medium text-slate-700 mb-1">
-                {mode === "TRANS_REF_ID" ? "Transaction ID" : "10-Digit Mobile Number"}
-              </label>
-              <input
-                id="track-input"
-                type="text"
-                value={queryVal}
-                onChange={(e) => setQueryVal(e.target.value)}
-                placeholder={
-                  mode === "TRANS_REF_ID"
-                    ? "e.g. CC016348BAAE35618726"
-                    : "e.g. 9892506507"
-                }
-                autoCorrect="off"
-                spellCheck={false}
-                className={`${INPUT_CLS} font-mono`}
-                required
-              />
-            </div>
-
-            {mode === "MOBILE_NO" && (
-              <>
-                <div className="sm:col-span-2">
-                  <label htmlFor="tr-from" className="block text-xs font-medium text-slate-700 mb-1">From</label>
-                  <input
-                    id="tr-from"
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className={INPUT_CLS}
-                    required
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="tr-to" className="block text-xs font-medium text-slate-700 mb-1">To</label>
-                  <input
-                    id="tr-to"
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className={INPUT_CLS}
-                    required
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="sm:col-span-3">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-black px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#E40000] disabled:opacity-50 transition-colors"
-              >
-                <Search className="h-3.5 w-3.5" />
-                {loading ? "Searching..." : "Check Status"}
-              </button>
-            </div>
-          </form>
-        </search>
-
-        {notice && (
-          <div
-            role={notice.type === "error" ? "alert" : "status"}
-            className={`rounded-lg border px-3 py-2 text-xs font-medium flex items-center gap-2 ${
-              notice.type === "error"
-                ? "border-rose-200 bg-rose-50 text-rose-800"
-                : "border-emerald-200 bg-emerald-50 text-emerald-800"
-            }`}
-          >
-            {notice.type === "error" ? <AlertCircle className="h-3.5 w-3.5 shrink-0" /> : <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-            {notice.text}
-          </div>
-        )}
-
-        {trackResults && trackResults.length > 0 && (
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-            {trackResults.map((t) => (
-              <div key={t.txnReferenceId} className="p-3.5 bg-[#FEF2F2]/40 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-bold text-slate-900">
-                    {t.billerName || t.billerId} • <span className="font-mono text-xs text-[#E40000]">{t.txnReferenceId}</span>
-                  </p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Mobile: {t.mobile} • Approval Ref: {t.approvalRefNumber}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-bold text-slate-900 tabular-nums">
-                    {formatRupeesFromPaise(t.amount)}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                      STATUS_BADGE[t.txnStatus] || "bg-slate-100 text-slate-700 border-slate-200"
-                    }`}
-                  >
-                    {t.txnStatus}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <TransactionSearchSection title="Search Transaction" />
 
       {/* Full Payment History */}
       <section className="rounded-2xl border border-slate-200/80 bg-white overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.03)]">

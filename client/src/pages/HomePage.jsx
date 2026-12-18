@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
@@ -9,13 +10,20 @@ import {
   CheckCircle2,
   Copy,
   CreditCard,
-  LifeBuoy,
+  Hand,
   Loader2,
   ReceiptText,
+  Search,
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import { portalApi, formatINR, formatRupeesFromPaise } from "../lib/api";
+import {
+  portalApi,
+  formatINR,
+  formatRupeesFromPaise,
+  SERVICE_CATEGORIES,
+} from "../lib/api";
+import { BMnemonic } from "../components/BharatConnectMarks";
 import CategoryIcon from "../components/CategoryIcon";
 import OperatorLogo from "../components/OperatorLogo";
 
@@ -61,42 +69,70 @@ const QUICK_TABS = [
   { key: "Credit Card", label: "Credit Card" },
 ];
 
-const SERVICE_MODULES = [
+const PACK_CAROUSEL_CARDS = [
   {
-    title: "Bill Payments",
-    promoIcon: Zap,
-    promoText: "Auto-detect Jio, Airtel, Vi & BSNL plans",
-    moreTo: "/recharge?category=Mobile%20Prepaid",
-    items: [
-      { label: "Mobile Prepaid", category: "Mobile Prepaid", to: "/recharge?category=Mobile%20Prepaid", crimson: true },
-      { label: "DTH Recharge", category: "DTH", to: "/recharge?category=DTH" },
-      { label: "Electricity Bill", category: "Electricity", to: "/recharge?category=Electricity" },
-      { label: "LPG Gas", category: "LPG Gas", to: "/recharge?category=LPG%20Gas" },
-    ],
+    tag: "LIVE · AUTO OPERATOR DETECT",
+    title: "Instant Mobile & DTH Packs",
+    subtitle: "Enter 10 digits · Auto-detect operator & circle · Instant receipt",
+    to: "/recharge?category=Mobile%20Prepaid",
+    gradient: "bg-gradient-to-br from-[#B30000] via-[#7A0000] to-[#141821]",
+    icon: Zap,
   },
   {
-    title: "Transit, Cards & OTT",
-    promoIcon: CreditCard,
-    promoText: "Pay HDFC cards, FASTag & ZEE5 in 1 click",
-    moreTo: "/recharge?category=Credit%20Card",
-    items: [
-      { label: "FASTag Recharge", category: "Fastag", to: "/recharge?category=Fastag" },
-      { label: "Credit Card", category: "Credit Card", to: "/recharge?category=Credit%20Card", crimson: true },
-      { label: "Metro NCMC", category: "NCMC Recharge", to: "/recharge?category=NCMC%20Recharge" },
-      { label: "OTT & Subs", category: "Subscription", to: "/recharge?category=Subscription" },
-    ],
+    tag: "LIVE BILL FETCH · BBPS",
+    title: "Electricity, Gas & Smart Meters",
+    subtitle: "Fetch MSEDCL Electricity, HP Gas & Prepaid Meter dues in 1 tap",
+    to: "/recharge?category=Electricity",
+    gradient: "bg-gradient-to-br from-[#7F1D1D] to-[#111318]",
+    icon: ShieldCheck,
   },
   {
-    title: "Utilities & Support",
-    promoIcon: ShieldCheck,
-    promoText: "100% B-Assured · Track & raise NPCI tickets",
-    moreTo: "/support",
-    items: [
-      { label: "Prepaid Meter", category: "Prepaid Meter", to: "/recharge?category=Prepaid%20Meter" },
-      { label: "NPS Pension", category: "National Pension System", to: "/recharge?category=National%20Pension%20System" },
-      { label: "Track Payment", icon: ReceiptText, to: "/payments" },
-      { label: "Help & Tickets", icon: LifeBuoy, to: "/support", crimson: true },
-    ],
+    tag: "FASTAG · TRANSIT · CARDS",
+    title: "Credit Card, FASTag & NCMC",
+    subtitle: "Instant HDFC Credit Card, ICICI FASTag & Delhi Metro NCMC top-up",
+    to: "/recharge?category=Credit%20Card",
+    gradient: "bg-gradient-to-br from-[#111318] to-[#1E3A8A]",
+    icon: CreditCard,
+  },
+  {
+    tag: "HD PACKS · OTT PLANS",
+    title: "DTH & ZEE5 Subscriptions",
+    subtitle: "Tata Play, Dish TV & ZEE5 annual packs with instant confirmation",
+    to: "/recharge?category=DTH",
+    gradient: "bg-gradient-to-br from-[#4C1D95] to-[#991B1B]",
+    icon: Zap,
+  },
+  {
+    tag: "PFRDA · B-ASSURED",
+    title: "NPS Pension Contributions",
+    subtitle: "Quick Tier I & Tier II NPS contributions with B-Assured receipt",
+    to: "/recharge?category=National%20Pension%20System",
+    gradient: "bg-gradient-to-br from-[#0F172A] to-[#065F46]",
+    icon: ShieldCheck,
+  },
+];
+
+const QUICK_ACCESS_ITEMS = [
+  {
+    label: "My bills",
+    icon: ReceiptText,
+    to: "/payments",
+  },
+  {
+    label: "Complaints",
+    icon: Hand,
+    to: "/support",
+    crimson: true,
+  },
+  {
+    label: "Track payment",
+    icon: Search,
+    to: "/payments",
+  },
+  {
+    label: "Transact",
+    icon: ArrowLeftRight,
+    to: "/recharge",
   },
 ];
 
@@ -196,6 +232,13 @@ export default function HomePage({ meta }) {
   const [detectingOp, setDetectingOp] = useState(false);
   const [detectedInfo, setDetectedInfo] = useState(null);
   const lastLookedUpRef = useRef("");
+  const packCarouselRef = useRef(null);
+
+  function scrollPackCarousel(dir) {
+    const el = packCarouselRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * 340, behavior: "smooth" });
+  }
 
   useEffect(() => {
     portalApi.listBillers().then((res) => {
@@ -440,21 +483,15 @@ export default function HomePage({ meta }) {
                   </div>
 
                   {/* Inset bottom action strip */}
-                  <div className="rounded-2xl bg-white/8 border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-white truncate">Instant BBPS &amp; 5G Packs</p>
-                      <p className="text-[11px] text-white/60 truncate">
-                        Auto-detect operator · Instant receipt
-                      </p>
-                    </div>
-                    <Link
-                      to={slide.to}
-                      className="shrink-0 inline-flex items-center gap-1 rounded-xl bg-white hover:bg-red-50 text-[#111318] px-3.5 py-2 text-xs font-extrabold transition-colors"
-                    >
-                      <span>Pay Now</span>
-                      <ChevronRight className="h-3.5 w-3.5 text-[#E40000]" />
-                    </Link>
-                  </div>
+                  <Link
+                    to={slide.to}
+                    className="block rounded-2xl bg-white/8 hover:bg-white/12 border border-white/10 px-3.5 py-2.5 transition-colors"
+                  >
+                    <p className="text-xs font-bold text-white truncate">Instant BBPS &amp; 5G Packs</p>
+                    <p className="text-[11px] text-white/60 truncate">
+                      Auto-detect operator · Instant receipt
+                    </p>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -486,117 +523,188 @@ export default function HomePage({ meta }) {
 
       {/* MAIN CONTENT CONTAINER */}
       <div className="w-full px-4 sm:px-6 lg:px-24 py-7 sm:py-9 space-y-8">
-        {/* 2. THREE ELEVATED 3D INK SERVICE SECTION MODULES (mirrors DadapayApp & Recharg Flutter) */}
-        <section className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold text-[#111318] tracking-tight">
-                Recharge or pay a bill
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Pick any Bharat Connect category — instant confirmation &amp; B-Assured receipts
-              </p>
-            </div>
-            <Link
-              to="/categories"
-              className="text-xs font-bold uppercase tracking-wider text-[#E40000] hover:underline self-start sm:self-auto"
-            >
-              View All Categories →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {SERVICE_MODULES.map((mod) => {
-              const PromoIcon = mod.promoIcon;
-              return (
-              <div
-                key={mod.title}
-                className="surface-card rounded-[20px] p-5 flex flex-col justify-between gap-5"
-              >
-                <div>
-                  {/* Crimson-Black Accent Bar + Section Title */}
-                  <div className="flex items-center gap-2.5 mb-5">
-                    <span className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E40000] to-[#111318]" />
-                    <h3 className="text-base font-extrabold text-[#111318] tracking-tight">
-                      {mod.title}
-                    </h3>
-                  </div>
-
-                  {/* 4-Col Glossy 3D Domed Icon Grid */}
-                  <div className="grid grid-cols-4 gap-2">
-                    {mod.items.map((item) => {
-                      const CustomIcon = item.icon;
-                      return (
-                        <Link
-                          key={item.label}
-                          to={item.to}
-                          className="group flex flex-col items-center text-center gap-2"
-                        >
-                          <span
-                            className={`h-14 w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${
-                              item.crimson ? "ink-tile-crimson" : "ink-tile"
-                            }`}
-                          >
-                            {CustomIcon ? (
-                              <CustomIcon className="h-5 w-5 relative z-10" aria-hidden="true" />
-                            ) : (
-                              <CategoryIcon category={item.category} className="h-5 w-5 relative z-10" />
-                            )}
-                          </span>
-                          <span className="text-xs font-semibold text-[#111318] group-hover:text-[#E40000] leading-tight transition-colors">
-                            {item.label}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
+        {/* Bill Payments + Quick Access side-by-side in one row on desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          {/* Bill Payments Parent Card with B-Mnemonic & Top 4 Most Used Categories */}
+          <section className="surface-card rounded-[20px] p-5 flex flex-col justify-between gap-5">
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <BMnemonic variant="primary" className="h-7 w-auto -mx-1" />
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#111318] tracking-tight">
+                    Bill Payments
+                  </h2>
                 </div>
-
-                {/* Bottom Soft-Gray Promo Strip + Jet-Black "More ›" Pill */}
                 <Link
-                  to={mod.moreTo}
-                  className="group rounded-[14px] bg-[#F1F2F5] hover:bg-[#EAECEF] pl-3.5 pr-1.5 py-1.5 flex items-center justify-between gap-2.5 transition-colors"
+                  to="/categories"
+                  className="text-xs font-bold uppercase tracking-wider text-[#E40000] hover:underline"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    {PromoIcon && (
-                      <PromoIcon className="h-4 w-4 text-[#E40000] shrink-0" aria-hidden="true" />
-                    )}
-                    <span className="text-xs font-semibold text-[#111318] truncate">
-                      {mod.promoText}
-                    </span>
-                  </div>
-                  <span className="shrink-0 inline-flex items-center gap-0.5 rounded-[10px] bg-[#111318] group-hover:bg-[#E40000] text-white px-3 py-1.5 text-xs font-extrabold transition-colors">
-                    More
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </span>
+                  View All →
                 </Link>
               </div>
-              );
-            })}
-          </div>
-        </section>
 
-        {/* 3. DARK CRIMSON FEATURE BANNER + QUICK RECHARGE & AUTO-OPERATOR BAR */}
-        <section className="space-y-4">
-          <div className="crimson-hero-card rounded-[20px] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/70">
-                LIVE · AUTO OPERATOR DETECT
-              </p>
-              <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">
-                Instant Mobile &amp; DTH Packs in 1 Tap
-              </h2>
-              <p className="text-xs sm:text-sm text-white/80">
-                Type your 10-digit mobile number below — your telecom operator &amp; circle auto-fetch immediately.
-              </p>
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
+                {SERVICE_CATEGORIES.slice(0, 4).map((cat) => {
+                  const isCrimson = cat.key === "Mobile Prepaid" || cat.key === "Credit Card";
+                  return (
+                    <Link
+                      key={cat.key}
+                      to={`/recharge?category=${encodeURIComponent(cat.key)}`}
+                      className="group rounded-2xl p-1 sm:p-2.5 flex flex-col items-center text-center gap-1.5 sm:gap-2 hover:bg-[#FEF2F2]/60 transition-colors min-w-0"
+                    >
+                      <span
+                        className={`h-11 w-11 sm:h-14 sm:w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${
+                          isCrimson ? "ink-tile-crimson" : "ink-tile"
+                        }`}
+                      >
+                        <CategoryIcon category={cat.key} className="h-5 w-5 relative z-10" />
+                      </span>
+                      <div className="min-w-0 w-full">
+                        <p className="text-[11px] sm:text-xs font-semibold text-[#111318] group-hover:text-[#E40000] leading-tight transition-colors">
+                          {cat.label}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
+
             <Link
-              to="/recharge?category=Mobile%20Prepaid"
-              className="self-start sm:self-center shrink-0 inline-flex items-center gap-1 rounded-full bg-white hover:bg-red-50 text-[#111318] px-4 py-2 text-xs font-extrabold uppercase tracking-wider transition-colors"
+              to="/categories"
+              className="group rounded-[14px] bg-[#F1F2F5] hover:bg-[#EAECEF] pl-3.5 pr-1.5 py-1.5 flex items-center justify-between gap-2.5 transition-colors"
             >
-              Recharge Now
-              <ChevronRight className="h-4 w-4 text-[#E40000]" />
+              <div className="flex items-center gap-2 min-w-0">
+                <Zap className="h-4 w-4 text-[#E40000] shrink-0" aria-hidden="true" />
+                <span className="text-xs font-semibold text-[#111318] truncate">
+                  Explore all 10 Bharat Connect bill categories
+                </span>
+              </div>
+              <span className="shrink-0 inline-flex items-center gap-0.5 rounded-[10px] bg-[#111318] group-hover:bg-[#E40000] text-white px-3 py-1.5 text-xs font-extrabold transition-colors">
+                More
+                <ChevronRight className="h-3.5 w-3.5" />
+              </span>
             </Link>
+          </section>
+
+          {/* Quick Access Card in Original Glossy 3D Circular Design */}
+          <section className="surface-card rounded-[20px] p-5 flex flex-col justify-between gap-5">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-5">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E40000] to-[#111318]" />
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#111318] tracking-tight">
+                    Quick access
+                  </h2>
+                </div>
+                <Link
+                  to="/categories"
+                  className="text-xs font-bold uppercase tracking-wider text-[#E40000] hover:underline"
+                >
+                  View All Categories →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1.5 sm:gap-3 pt-2">
+                {QUICK_ACCESS_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.label}
+                      to={item.to}
+                      className="group flex flex-col items-center text-center gap-1.5 sm:gap-2 p-1 sm:p-2.5 min-w-0"
+                    >
+                      <span
+                        className={`h-11 w-11 sm:h-14 sm:w-14 rounded-full text-white flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-105 ${
+                          item.crimson ? "ink-tile-crimson" : "ink-tile"
+                        }`}
+                      >
+                        <Icon className="h-5 w-5 relative z-10" aria-hidden="true" />
+                      </span>
+                      <span className="text-[11px] sm:text-xs font-semibold text-[#111318] group-hover:text-[#E40000] leading-tight transition-colors">
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            <Link
+              to="/categories"
+              className="group rounded-[14px] bg-[#F1F2F5] hover:bg-[#EAECEF] pl-3.5 pr-1.5 py-1.5 flex items-center justify-between gap-2.5 transition-colors"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldCheck className="h-4 w-4 text-[#E40000] shrink-0" aria-hidden="true" />
+                <span className="text-xs font-semibold text-[#111318] truncate">
+                  100% B-Assured · All BBPS bill categories
+                </span>
+              </div>
+              <span className="shrink-0 inline-flex items-center gap-0.5 rounded-[10px] bg-[#111318] group-hover:bg-[#E40000] text-white px-3 py-1.5 text-xs font-extrabold transition-colors">
+                More
+                <ChevronRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          </section>
+        </div>
+
+        {/* 3. MULTI-CARD SERVICE CAROUSEL + QUICK RECHARGE & AUTO-OPERATOR BAR */}
+        <section className="space-y-4">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-[#111318] tracking-tight">
+                Instant Mobile &amp; DTH Packs
+              </h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollPackCarousel(-1)}
+                  aria-label="Scroll carousel left"
+                  className="h-8 w-8 rounded-full border border-slate-300 bg-white hover:bg-[#111318] hover:text-white hover:border-[#111318] text-slate-700 flex items-center justify-center transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollPackCarousel(1)}
+                  aria-label="Scroll carousel right"
+                  className="h-8 w-8 rounded-full border border-slate-300 bg-white hover:bg-[#E40000] hover:text-white hover:border-[#E40000] text-slate-700 flex items-center justify-center transition-colors"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div
+              ref={packCarouselRef}
+              className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {PACK_CAROUSEL_CARDS.map((card) => {
+                const CardIcon = card.icon;
+                return (
+                  <Link
+                    key={card.title}
+                    to={card.to}
+                    className={`snap-start shrink-0 w-[86%] sm:w-[420px] lg:w-[400px] ${card.gradient} rounded-[20px] p-5 text-white shadow-md hover:-translate-y-0.5 transition-transform flex items-center justify-between gap-4`}
+                  >
+                    <div className="space-y-1.5 min-w-0">
+                      <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-white/75 truncate">
+                        {card.tag}
+                      </p>
+                      <h3 className="text-base sm:text-lg font-extrabold tracking-tight truncate">
+                        {card.title}
+                      </h3>
+                      <p className="text-xs text-white/80 line-clamp-2 leading-relaxed">
+                        {card.subtitle}
+                      </p>
+                    </div>
+                    <span className="h-14 w-14 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                      <CardIcon className="h-7 w-7 text-amber-300" aria-hidden="true" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
           <div className="surface-card rounded-[20px] p-5 sm:p-6 space-y-4">

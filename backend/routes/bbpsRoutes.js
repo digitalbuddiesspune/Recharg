@@ -6,6 +6,8 @@ import {
   fetchBill,
   payBill,
   listTransactions,
+  sendTxnSearchOtp,
+  verifyTxnSearchOtp,
   checkTransactionStatus,
   registerComplaint,
   trackComplaint,
@@ -37,7 +39,9 @@ router.post("/bill-fetch", fetchBill);
 router.post("/bill-pay", payBill);
 router.get("/transactions", listTransactions);
 
-// 4. Transaction Status API — Page 46
+// 4. Transaction Status API — Page 46 (+ Mobile OTP authentication)
+router.post("/transaction-status/send-otp", sendTxnSearchOtp);
+router.post("/transaction-status/verify-otp", verifyTxnSearchOtp);
 router.post("/transaction-status", checkTransactionStatus);
 
 // 5 & 6. Complaint Registration & Tracking API (ver=2.0) — Pages 51-57

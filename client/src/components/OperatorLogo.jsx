@@ -1,36 +1,83 @@
-const OPERATOR_THEMES = {
-  BILAVAIRTEL001: { short: "airtel", bg: "bg-[#E40000]", text: "text-white", ring: "ring-red-200" },
-  JIO000000NAT01: { short: "Jio", bg: "bg-[#0A2885]", text: "text-white", ring: "ring-blue-200" },
-  VI0000000NAT01: { short: "Vi!", bg: "bg-gradient-to-br from-[#EE2737] to-[#FFC600]", text: "text-white", ring: "ring-rose-200" },
-  BSNL00000NAT01: { short: "BSNL", bg: "bg-gradient-to-br from-[#0284C7] to-[#F59E0B]", text: "text-white", ring: "ring-sky-200" },
-  DISH00000NAT01: { short: "dish", bg: "bg-gradient-to-br from-[#F36F21] to-[#FF9F1C]", text: "text-white", ring: "ring-orange-200" },
-  TATAPLAY0NAT01: { short: "TATA", bg: "bg-gradient-to-br from-[#5B21B6] to-[#E11D48]", text: "text-white", ring: "ring-fuchsia-200" },
-  MSEB00000MAH01: { short: "MSED", bg: "bg-gradient-to-br from-[#D97706] to-[#F59E0B]", text: "text-white", ring: "ring-amber-200" },
-  HPCL00000NAT01: { short: "HP", bg: "bg-gradient-to-br from-[#002970] to-[#DC2626]", text: "text-white", ring: "ring-blue-200" },
-  FAST00000NAT01: { short: "FAST", bg: "bg-gradient-to-br from-[#EA580C] to-[#002970]", text: "text-white", ring: "ring-orange-200" },
-  HDFC00000NAT01: { short: "HDFC", bg: "bg-[#004C8F]", text: "text-white", ring: "ring-sky-200" },
-  ZEE500000NAT01: { short: "ZEE5", bg: "bg-gradient-to-br from-[#1E1B4B] to-[#7C3AED]", text: "text-white", ring: "ring-violet-200" },
-  NCMC00000NAT01: { short: "NCMC", bg: "bg-gradient-to-br from-[#0D9488] to-[#0284C7]", text: "text-white", ring: "ring-teal-200" },
-  PMTR00000NAT01: { short: "MTR", bg: "bg-gradient-to-br from-[#0284C7] to-[#06B6D4]", text: "text-white", ring: "ring-cyan-200" },
-  NATI00027NATIS: { short: "NPS", bg: "bg-gradient-to-br from-[#002970] to-[#047857]", text: "text-white", ring: "ring-emerald-200" },
+const OPERATOR_LOGO_MAP = {
+  BILAVAIRTEL001: "/operators/airtel.png",
+  JIO000000NAT01: "/operators/jio.png",
+  VI0000000NAT01: "/operators/vi.png",
+  BSNL00000NAT01: "/operators/bsnl.png",
+  DISH00000NAT01: "/operators/dishtv.png",
+  TATAPLAY0NAT01: "/operators/tataplay.png",
+  MSEB00000MAH01: "/operators/msedcl.png",
+  HPCL00000NAT01: "/operators/hpcl.png",
+  FAST00000NAT01: "/operators/fastag.png",
+  HDFC00000NAT01: "/operators/hdfc.png",
+  ZEE500000NAT01: "/operators/zee5.png",
+  NCMC00000NAT01: "/operators/dmrc.png",
+  PMTR00000NAT01: "/operators/smart_meter.png",
+  NATI00027NATIS: "/operators/nps.png",
 };
 
+export function getOperatorLogoUrl(billerId = "", name = "") {
+  if (OPERATOR_LOGO_MAP[billerId]) {
+    return OPERATOR_LOGO_MAP[billerId];
+  }
+  const upper = `${billerId} ${name}`.toUpperCase();
+  if (upper.includes("AIRTEL")) return "/operators/airtel.png";
+  if (upper.includes("JIO")) return "/operators/jio.png";
+  if (upper.includes("VODAFONE") || upper.includes("VI ") || upper.includes("VI00")) {
+    return "/operators/vi.png";
+  }
+  if (upper.includes("BSNL")) return "/operators/bsnl.png";
+  if (upper.includes("DISH")) return "/operators/dishtv.png";
+  if (upper.includes("TATA")) return "/operators/tataplay.png";
+  if (upper.includes("MSEDCL") || upper.includes("MSEB") || upper.includes("MAHAVITARAN")) {
+    return "/operators/msedcl.png";
+  }
+  if (upper.includes("HPCL") || upper.includes("HP GAS") || upper.includes("HINDUSTAN PETROLEUM")) {
+    return "/operators/hpcl.png";
+  }
+  if (upper.includes("FAST") || upper.includes("ICICI")) return "/operators/fastag.png";
+  if (upper.includes("HDFC")) return "/operators/hdfc.png";
+  if (upper.includes("ZEE")) return "/operators/zee5.png";
+  if (upper.includes("METRO") || upper.includes("NCMC") || upper.includes("DMRC")) {
+    return "/operators/dmrc.png";
+  }
+  if (upper.includes("PREPAID METER") || upper.includes("SMART PREPAID") || upper.includes("PMTR")) {
+    return "/operators/smart_meter.png";
+  }
+  if (upper.includes("NPS") || upper.includes("PENSION")) return "/operators/nps.png";
+  return null;
+}
+
 export default function OperatorLogo({ billerId, name = "", size = "md" }) {
-  const theme = OPERATOR_THEMES[billerId] || {
-    short: (name || billerId || "BP").slice(0, 4).toUpperCase(),
-    bg: "bg-[#002970]",
-    text: "text-white",
-    ring: "ring-slate-200",
-  };
+  const logoUrl = getOperatorLogoUrl(billerId, name);
+  const dims =
+    size === "sm"
+      ? "h-8 w-8 p-1 rounded-lg"
+      : size === "lg"
+        ? "h-11 w-11 p-1.5 rounded-xl"
+        : "h-10 w-10 p-1 rounded-xl";
 
-  const dims = size === "sm" ? "h-7 w-7 text-[10px]" : "h-9 w-9 text-[11px]";
+  if (logoUrl) {
+    return (
+      <span
+        className={`${dims} bg-white ring-1 ring-slate-200 inline-flex items-center justify-center shrink-0 shadow-2xs overflow-hidden`}
+      >
+        <img
+          src={logoUrl}
+          alt={name || billerId || "Operator logo"}
+          className="h-full w-full object-contain"
+          loading="lazy"
+        />
+      </span>
+    );
+  }
 
+  const fallbackText = (name || billerId || "BP").slice(0, 3).toUpperCase();
   return (
     <span
       aria-hidden="true"
-      className={`${dims} ${theme.bg} ${theme.text} ring-1 ${theme.ring} rounded-full inline-flex items-center justify-center font-bold tracking-tight shrink-0 shadow-2xs`}
+      className={`${dims} bg-slate-900 text-white text-[10px] ring-1 ring-slate-200 inline-flex items-center justify-center font-bold tracking-tight shrink-0 shadow-2xs`}
     >
-      {theme.short}
+      {fallbackText}
     </span>
   );
 }

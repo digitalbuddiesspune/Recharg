@@ -73,29 +73,7 @@ class RechargBottomNavBar extends StatelessWidget {
               ),
             ),
 
-            // White cradle bulge behind the center FAB
-            Positioned(
-              top: 4,
-              child: Container(
-                width: 80,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: RechargColors.surface,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(40),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: RechargColors.ink.withValues(alpha: 0.06),
-                      blurRadius: 6,
-                      offset: const Offset(0, -2),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Center glossy crimson-to-black socketed FAB
+            // Center Bharat Connect B-Mnemonic FAB (crisp white without red ring)
             Positioned(
               top: -8,
               child: GestureDetector(
@@ -104,41 +82,34 @@ class RechargBottomNavBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 62,
-                      height: 62,
-                      padding: const EdgeInsets.all(4),
+                      width: 60,
+                      height: 60,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: RechargColors.surface,
+                        color: Colors.white,
+                        border: Border.all(
+                          color: RechargColors.line,
+                          width: 1,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: RechargColors.crimson.withValues(alpha: 0.34),
-                            blurRadius: 16,
-                            offset: const Offset(0, 8),
+                            color: RechargColors.ink.withValues(alpha: 0.14),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
-                      child: Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                          border: Border.all(
-                            color: RechargColors.crimson,
-                            width: 2.5,
-                          ),
-                        ),
-                        child: const BMnemonicMark(height: 32),
-                      ),
+                      child: const BMnemonicMark(height: 34),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Pay',
+                      'Pay Bills',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                         color: RechargColors.text,
-                        letterSpacing: 0.2,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ],

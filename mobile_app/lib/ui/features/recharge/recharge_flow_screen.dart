@@ -2203,7 +2203,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
             OperatorBadge(
               billerId: billerId,
               name: billerName,
-              size: 30,
+              size: 25,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -2235,7 +2235,7 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
               ),
             ),
             const SizedBox(width: 10),
-            const BAssuredLogoMark(height: 44),
+            const BAssuredLogoMark(height: 64),
           ],
         ),
         const Padding(
@@ -2351,20 +2351,74 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Divider(height: 1, color: RechargColors.line),
                   ),
-                  _ReceiptRow('B-Connect Txn ID', txnRef, mono: true),
                   _ReceiptRow(
-                    'Approval Ref No.',
+                    'Connection Number',
+                    (r['customerNumber'] ?? '—').toString(),
+                    mono: true,
+                  ),
+                  _ReceiptRow('Category', billerCategory),
+                  _ReceiptRow('Operator', billerName),
+                  _ReceiptRow(
+                    'Txn Ref ID',
                     (r['approvalRefNumber'] ?? '—').toString(),
                     mono: true,
                   ),
                   _ReceiptRow(
-                    'Customer Number',
-                    (r['customerNumber'] ?? '—').toString(),
+                    'Mobile Number',
+                    (r['registeredMobile'] ?? '—').toString(),
                     mono: true,
                   ),
                   _ReceiptRow(
+                    'Bill Number',
+                    (r['billNumber'] ?? 'NA').toString(),
+                    mono: true,
+                  ),
+                  _ReceiptRow('B-Connect Txn ID', txnRef, mono: true),
+                  _ReceiptRow(
+                    'Transaction Time',
+                    (r['paidAt'] ?? '—').toString(),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Divider(height: 1, color: RechargColors.line),
+                  ),
+                  _ReceiptRow('Amount', formatPaise(respAmt)),
+                  _ReceiptRow(
                     'Customer Convenience Fee',
                     formatPaise(ccfTotal),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: RechargColors.bg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: RechargColors.line),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Total Payment',
+                          style: TextStyle(
+                            color: RechargColors.text,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Text(
+                          formatPaise(grandTotal),
+                          style: const TextStyle(
+                            color: RechargColors.text,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -2452,7 +2506,30 @@ class _RechargeFlowScreenState extends State<RechargeFlowScreen> {
 
   Future<void> _downloadReceiptPdf(Map<String, dynamic> r) async {
     try {
-      await ReceiptPdfService.downloadReceipt(r);
+      final result = await ReceiptPdfService.downloadReceipt(r);
+      if (!mounted) return;
+      if (result.savedLocation != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Receipt saved to ${result.savedLocation}'),
+            action: SnackBarAction(
+              label: 'Open',
+              onPressed: () {
+                ReceiptPdfService.openOrShareReceipt(result, r);
+              },
+            ),
+          ),
+        );
+      }
+    } on MissingPluginException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'App update required: stop & restart "flutter run" or install the latest APK to enable PDF downloads.',
+          ),
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

@@ -20,7 +20,8 @@ const SERVICE_LINKS = [
 
 const QUICK_LINKS = [
   { label: "Home", to: "/" },
-  { label: "My Payments & Tracking", to: "/payments" },
+  { label: "My Payments & History", to: "/payments" },
+  { label: "Search Transaction", to: "/search-transaction" },
   { label: "Wallet & Passbook", to: "/wallet" },
   { label: "Help & Support Center", to: "/support" },
   { label: "Company & Legal Info", to: "/company" },
@@ -161,7 +162,7 @@ export default function PortalFooter() {
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-white/60">
-            <span>Powered by Recharg · Dramivo Private Limited</span>
+            <span>Powered by Recharg · Bharat Connect</span>
           </div>
         </div>
       </div>

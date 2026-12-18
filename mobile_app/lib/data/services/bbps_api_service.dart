@@ -293,6 +293,25 @@ class BbpsApiService {
     );
   }
 
+  Future<ApiResponse<Map<String, dynamic>>> sendTxnSearchOtp(String mobile) {
+    return _request(
+      '/transaction-status/send-otp',
+      method: 'POST',
+      body: {'mobile': mobile},
+    );
+  }
+
+  Future<ApiResponse<Map<String, dynamic>>> verifyTxnSearchOtp({
+    required String mobile,
+    required String otp,
+  }) {
+    return _request(
+      '/transaction-status/verify-otp',
+      method: 'POST',
+      body: {'mobile': mobile, 'otp': otp},
+    );
+  }
+
   Future<ApiResponse<Map<String, dynamic>>> trackTransaction({
     required String trackingType,
     required String trackingValue,

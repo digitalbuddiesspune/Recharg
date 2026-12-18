@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowLeft, ChevronRight, Search, X } from "lucide-react";
 import { portalApi, SERVICE_CATEGORIES } from "../lib/api";
 import CategoryIcon from "../components/CategoryIcon";
 import OperatorLogo from "../components/OperatorLogo";
@@ -13,6 +13,7 @@ import { BharatConnectLogo } from "../components/BharatConnectMarks";
 export default function CategoriesPage() {
   const [billers, setBillers] = useState([]);
   const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     portalApi.listBillers().then((res) => {
@@ -57,9 +58,26 @@ export default function CategoriesPage() {
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to Home
               </Link>
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111318]">
-                All Bill Payment Categories
-              </h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111318]">
+                  All Bill Payment Categories
+                </h1>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (searchOpen) {
+                      setSearchOpen(false);
+                      setQuery("");
+                    } else {
+                      setSearchOpen(true);
+                    }
+                  }}
+                  aria-label={searchOpen ? "Close category search" : "Search categories or billers"}
+                  className="h-9 w-9 rounded-full border border-slate-200 bg-slate-50 hover:bg-[#FEF2F2] hover:text-[#E40000] text-slate-700 inline-flex items-center justify-center transition-colors shrink-0"
+                >
+                  {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+                </button>
+              </div>
               <p className="text-xs sm:text-sm text-slate-600">
                 Choose a Bharat Connect category below to fetch and pay your bill.
               </p>
@@ -70,20 +88,22 @@ export default function CategoriesPage() {
             />
           </div>
 
-          {/* Search input */}
-          <div className="relative max-w-lg">
-            <Search
-              className="h-4 w-4 text-slate-400 absolute left-3.5 top-3"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search category or biller (e.g. Electricity, Jio, MSEDCL, FASTag)"
-              className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E40000]"
-            />
-          </div>
+          {searchOpen && (
+            <div className="relative max-w-lg">
+              <Search
+                className="h-4 w-4 text-slate-400 absolute left-3.5 top-3"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search category or biller (e.g. Electricity, Jio, MSEDCL, FASTag)"
+                className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E40000]"
+              />
+            </div>
+          )}
         </div>
       </div>
 

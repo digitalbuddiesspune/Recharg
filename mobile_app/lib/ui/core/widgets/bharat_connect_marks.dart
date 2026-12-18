@@ -81,7 +81,7 @@ class BAssuredLogoMark extends StatelessWidget {
   const BAssuredLogoMark({
     super.key,
     this.reverse = false,
-    this.height = 40,
+    this.height = 64,
   });
 
   final bool reverse;

@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage";
 import CategoriesPage from "./pages/CategoriesPage";
 import RechargePage from "./pages/RechargePage";
 import PaymentsPage from "./pages/PaymentsPage";
+import SearchTransactionPage from "./pages/SearchTransactionPage";
 import WalletPage from "./pages/WalletPage";
 import SupportPage from "./pages/SupportPage";
 import CompanyPage from "./pages/CompanyPage";
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="recharge" element={<RechargePage onRefreshMeta={loadMeta} />} />
         <Route path="payments" element={<PaymentsPage />} />
+        <Route path="search-transaction" element={<SearchTransactionPage />} />
         <Route path="wallet" element={<WalletPage />} />
         <Route path="support" element={<SupportPage meta={meta} />} />
         <Route path="company" element={<CompanyPage />} />

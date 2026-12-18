@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../core/widgets/ink_tile_icon.dart';
 import '../company/company_info_screen.dart';
 import '../company/legal_docs_screen.dart';
+import '../history/search_transaction_screen.dart';
 import '../recharge/recharge_bills_hub_screen.dart';
 import '../recharge/recharge_flow_screen.dart';
 import '../support/support_screen.dart';
@@ -299,6 +300,17 @@ class AccountScreen extends StatelessWidget {
                                 store: store,
                                 initialCategory: 'Electricity',
                               ),
+                            ),
+                          ),
+                        ),
+                        _MenuRowData(
+                          icon: Icons.manage_search_rounded,
+                          title: 'Search Transaction',
+                          subtitle: 'B-Connect TXN ID or Mobile + OTP & Date Range',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  SearchTransactionScreen(store: store),
                             ),
                           ),
                         ),

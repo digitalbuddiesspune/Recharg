@@ -782,7 +782,7 @@ export default function RechargePage({ onRefreshMeta }) {
                 <p className="text-sm sm:text-base font-extrabold text-slate-900 truncate">{receipt.billerName}</p>
               </div>
             </div>
-            <BAssuredLogo variant="primary" className="h-12 sm:h-14 w-auto shrink-0" />
+            <BAssuredLogo variant="primary" className="h-16 w-auto shrink-0" />
           </div>
 
           <div className="text-center space-y-3 py-2">
@@ -803,20 +803,48 @@ export default function RechargePage({ onRefreshMeta }) {
 
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
             <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Connection Number</span>
+              <span className="font-mono font-semibold text-slate-900">{receipt.customerNumber}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Category</span>
+              <span className="font-semibold text-slate-800">{receipt.billerCategory}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Operator</span>
+              <span className="font-semibold text-slate-800">{receipt.billerName}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Txn Ref ID</span>
+              <span className="font-mono font-semibold text-slate-800">{receipt.approvalRefNumber || "—"}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Mobile Number</span>
+              <span className="font-mono text-slate-800">{receipt.registeredMobile || "—"}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Bill Number</span>
+              <span className="font-mono text-slate-800">{receipt.billNumber || "NA"}</span>
+            </div>
+            <div className="flex justify-between gap-2">
               <span className="text-slate-500">B-Connect Txn ID</span>
               <span className="font-mono font-bold text-slate-900">{receipt.txnRefId}</span>
             </div>
             <div className="flex justify-between gap-2">
-              <span className="text-slate-500">Approval Ref No.</span>
-              <span className="font-mono font-semibold text-slate-800">{receipt.approvalRefNumber || "—"}</span>
+              <span className="text-slate-500">Transaction Time</span>
+              <span className="text-slate-800">{receipt.paidAt}</span>
             </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-slate-500">Customer Number</span>
-              <span className="font-mono text-slate-800">{receipt.customerNumber}</span>
+            <div className="border-t border-slate-200 pt-2 mt-2 flex justify-between gap-2">
+              <span className="text-slate-500">Amount</span>
+              <span className="tabular-nums font-semibold text-slate-900">{formatRupeesFromPaise(billAmountPaise)}</span>
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-slate-500">Customer Convenience Fee</span>
               <span className="tabular-nums text-slate-800">{formatRupeesFromPaise(ccfTotalPaise)}</span>
+            </div>
+            <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-3 py-2.5 flex justify-between gap-2 text-sm font-black text-slate-900">
+              <span>Total Payment</span>
+              <span className="tabular-nums">{formatRupeesFromPaise(grandTotalPaise)}</span>
             </div>
           </div>
 
@@ -907,7 +935,7 @@ export default function RechargePage({ onRefreshMeta }) {
             <div className="shrink-0 flex flex-col items-end">
               <BAssuredLogo
                 variant="primary"
-                className="h-12 sm:h-16 w-auto receipt-bassured-logo"
+                className="h-16 w-auto receipt-bassured-logo"
               />
             </div>
           </div>

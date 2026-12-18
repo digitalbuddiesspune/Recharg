@@ -1,16 +1,48 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../../ui/core/widgets/operator_badge.dart';
 
-/// Builds a pure-white Bharat Connect B-Assured 210mm (A4) PDF receipt
-/// and opens the OS share / download sheet to save it cleanly.
+/// Result of downloading or sharing a Bharat Connect PDF receipt.
+class ReceiptDownloadResult {
+  const ReceiptDownloadResult({
+    required this.filename,
+    this.savedLocation,
+    this.uri,
+    this.sharedViaSheet = false,
+  });
+
+  final String filename;
+  final String? savedLocation;
+  final String? uri;
+  final bool sharedViaSheet;
+}
+
+/// Builds a pure-white Bharat Connect B-Assured 210mm (A4) PDF receipt,
+/// saves it directly to Android Downloads, and supports open/share actions.
 class ReceiptPdfService {
+  static const MethodChannel _channel = MethodChannel(
+    'co.recharg.recharg_app/receipt',
+  );
+
   static String _rs(int paise) {
     return 'Rs. ${(paise / 100).toStringAsFixed(2)}';
   }
 
-  static Future<void> downloadReceipt(Map<String, dynamic> r) async {
+  static String _buildFilename(Map<String, dynamic> r) {
+    final txnRef = (r['txnRefId'] ?? '').toString().replaceAll(
+      RegExp(r'[^a-zA-Z0-9._-]'),
+      '_',
+    );
+    final suffix = txnRef.isEmpty
+        ? DateTime.now().millisecondsSinceEpoch.toString()
+        : txnRef;
+    return 'Recharg-Receipt-$suffix.pdf';
+  }
+
+  static Future<Uint8List> buildReceiptPdfBytes(Map<String, dynamic> r) async {
     final doc = pw.Document();
     final bAssuredSvg = await rootBundle.loadString('assets/brand/b_assured.svg');
 
@@ -27,8 +59,19 @@ class ReceiptPdfService {
     final grandTotal = respAmt + ccfTotal;
 
     final txnRef = (r['txnRefId'] ?? '').toString();
+    final billerId = (r['billerId'] ?? '').toString();
     final billerName = (r['billerName'] ?? '').toString();
     final billerCategory = (r['billerCategory'] ?? '').toString();
+    pw.MemoryImage? operatorImage;
+    final opAsset = OperatorBadge.assetPathFor(billerId, billerName);
+    if (opAsset != null) {
+      try {
+        final data = await rootBundle.load(opAsset);
+        operatorImage = pw.MemoryImage(data.buffer.asUint8List());
+      } catch (_) {
+        operatorImage = null;
+      }
+    }
     final initials = billerName
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty)
@@ -75,21 +118,29 @@ class ReceiptPdfService {
                   child: pw.Row(
                     children: [
                       pw.Container(
-                        width: 34,
-                        height: 34,
+                        width: 38,
+                        height: 38,
+                        padding: const pw.EdgeInsets.all(4),
                         alignment: pw.Alignment.center,
-                        decoration: const pw.BoxDecoration(
-                          color: PdfColor.fromInt(0xFFE40000),
-                          shape: pw.BoxShape.circle,
+                        decoration: pw.BoxDecoration(
+                          color: operatorImage != null
+                              ? PdfColors.white
+                              : const PdfColor.fromInt(0xFFE40000),
+                          border: operatorImage != null
+                              ? pw.Border.all(color: PdfColors.grey300)
+                              : null,
+                          borderRadius: pw.BorderRadius.circular(8),
                         ),
-                        child: pw.Text(
-                          initials.isEmpty ? 'RC' : initials,
-                          style: pw.TextStyle(
-                            color: PdfColors.white,
-                            fontSize: 11,
-                            fontWeight: pw.FontWeight.bold,
-                          ),
-                        ),
+                        child: operatorImage != null
+                            ? pw.Image(operatorImage, fit: pw.BoxFit.contain)
+                            : pw.Text(
+                                initials.isEmpty ? 'RC' : initials,
+                                style: pw.TextStyle(
+                                  color: PdfColors.white,
+                                  fontSize: 11,
+                                  fontWeight: pw.FontWeight.bold,
+                                ),
+                              ),
                       ),
                       pw.SizedBox(width: 10),
                       pw.Expanded(
@@ -251,10 +302,64 @@ class ReceiptPdfService {
       ),
     );
 
-    final bytes = await doc.save();
-    await Printing.sharePdf(
-      bytes: bytes,
-      filename: 'Recharg-Receipt-${txnRef.isEmpty ? DateTime.now().millisecondsSinceEpoch : txnRef}.pdf',
+    return doc.save();
+  }
+
+  static Future<ReceiptDownloadResult> downloadReceipt(
+    Map<String, dynamic> r,
+  ) async {
+    final bytes = await buildReceiptPdfBytes(r);
+    final filename = _buildFilename(r);
+
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final saved = await _channel.invokeMapMethod<String, dynamic>(
+          'saveToDownloads',
+          <String, dynamic>{
+            'bytes': bytes,
+            'filename': filename,
+          },
+        );
+        if (saved != null) {
+          return ReceiptDownloadResult(
+            filename: (saved['filename'] ?? filename).toString(),
+            savedLocation: (saved['location'] ?? 'Downloads/Recharg/$filename')
+                .toString(),
+            uri: saved['uri']?.toString(),
+          );
+        }
+      } on MissingPluginException {
+        // Fallback to printing share sheet if running against a plugin-enabled binary.
+      }
+    }
+
+    await Printing.sharePdf(bytes: bytes, filename: filename);
+    return ReceiptDownloadResult(
+      filename: filename,
+      sharedViaSheet: true,
     );
+  }
+
+  static Future<void> openOrShareReceipt(
+    ReceiptDownloadResult result,
+    Map<String, dynamic> r,
+  ) async {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        result.uri != null &&
+        result.uri!.isNotEmpty) {
+      try {
+        final opened = await _channel.invokeMethod<bool>(
+          'openPdf',
+          <String, dynamic>{'uri': result.uri},
+        );
+        if (opened == true) return;
+      } catch (_) {
+        // Fall back to share sheet below.
+      }
+    }
+
+    final bytes = await buildReceiptPdfBytes(r);
+    await Printing.sharePdf(bytes: bytes, filename: result.filename);
   }
 }

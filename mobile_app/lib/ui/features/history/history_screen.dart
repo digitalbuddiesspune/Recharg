@@ -8,6 +8,7 @@ import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/operator_badge.dart';
 import '../recharge/recharge_flow_screen.dart';
 import '../support/support_screen.dart';
+import 'search_transaction_screen.dart';
 
 /// Mirrors DadapayApp's `Spends.tsx` (Transaction History):
 /// Dark crimson-ink summary card, live BBPS Transaction Tracking sheet,
@@ -186,7 +187,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 ),
                                 const Spacer(),
                                 GestureDetector(
-                                  onTap: () => _openTrackSheet(context),
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => SearchTransactionScreen(
+                                        store: widget.store,
+                                      ),
+                                    ),
+                                  ),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 11,
@@ -206,7 +213,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         ),
                                         SizedBox(width: 4),
                                         Text(
-                                          'Track Status',
+                                          'Search Transaction',
                                           style: TextStyle(
                                             color: RechargColors.text,
                                             fontSize: 11.5,
@@ -501,222 +508,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
             ],
           ),
-        );
-      },
-    );
-  }
-
-  void _openTrackSheet(BuildContext context) {
-    final inputCtrl = TextEditingController();
-    String mode = 'TRANS_REF_ID';
-    bool searching = false;
-    String? err;
-    List<Map<String, dynamic>> results = const [];
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: RechargColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            Future<void> runSearch() async {
-              final val = inputCtrl.text.trim();
-              if (val.isEmpty) return;
-              setSheetState(() {
-                searching = true;
-                err = null;
-              });
-              final now = DateTime.now();
-              final weekAgo = now.subtract(const Duration(days: 7));
-              String fmtDate(DateTime d) =>
-                  '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-              final res = await widget.store.api.trackTransaction(
-                trackingType: mode,
-                trackingValue: val,
-                fromDate: mode == 'MOBILE_NO' ? fmtDate(weekAgo) : null,
-                toDate: mode == 'MOBILE_NO' ? fmtDate(now) : null,
-              );
-
-              setSheetState(() {
-                searching = false;
-                if (!res.ok || res.data?['responseCode'] != '000') {
-                  results = const [];
-                  err = res.error ?? 'No matching payment found.';
-                } else {
-                  final raw = (res.data?['txnList'] as List?) ?? const [];
-                  results = raw.whereType<Map<String, dynamic>>().toList();
-                  if (results.isEmpty) {
-                    err = 'No matching payment records found.';
-                  }
-                }
-              });
-            }
-
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                20,
-                14,
-                20,
-                MediaQuery.of(ctx).viewInsets.bottom + 24,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 38,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: RechargColors.surface3,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Transaction Status Query',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: RechargColors.text,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ChoiceChip(
-                          label: const Text('Transaction ID'),
-                          selected: mode == 'TRANS_REF_ID',
-                          onSelected: (_) =>
-                              setSheetState(() => mode = 'TRANS_REF_ID'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ChoiceChip(
-                          label: const Text('Mobile Number'),
-                          selected: mode == 'MOBILE_NO',
-                          onSelected: (_) =>
-                              setSheetState(() => mode = 'MOBILE_NO'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: inputCtrl,
-                    decoration: InputDecoration(
-                      hintText: mode == 'TRANS_REF_ID'
-                          ? 'Enter Transaction Ref ID (e.g. CC01...)'
-                          : 'Enter 10-digit Mobile Number',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: RechargColors.ink,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: searching ? null : runSearch,
-                      child: Text(
-                        searching ? 'SEARCHING...' : 'CHECK LIVE STATUS',
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  ),
-                  if (err != null) ...[
-                    const SizedBox(height: 10),
-                    Text(
-                      err!,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: RechargColors.crimson,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                  if (results.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    ...results.take(4).map((r) {
-                      final amt =
-                          int.tryParse(r['amount']?.toString() ?? '0') ?? 0;
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: RechargColors.crimsonTint,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: RechargColors.crimsonBorder,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    (r['billerName'] ?? r['billerId'] ?? '')
-                                        .toString(),
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  Text(
-                                    (r['txnReferenceId'] ?? '').toString(),
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontFamily: 'monospace',
-                                      color: RechargColors.textDim,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  formatPaise(amt),
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                Text(
-                                  (r['txnStatus'] ?? '').toString(),
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: RechargColors.success,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-                  ],
-                ],
-              ),
-            );
-          },
         );
       },
     );

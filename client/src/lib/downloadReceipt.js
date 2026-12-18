@@ -1,4 +1,5 @@
 import { formatRupeesFromPaise } from "./api";
+import { getOperatorLogoUrl } from "../components/OperatorLogo";
 
 function escapeHtml(val) {
   return String(val ?? "—")
@@ -6,6 +7,22 @@ function escapeHtml(val) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+async function fetchAsDataUrl(url) {
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) return null;
+    const blob = await resp.blob();
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -22,6 +39,9 @@ export async function downloadBAssuredReceipt(receipt) {
   } catch {
     // Proceed cleanly even if SVG inline fetch fails
   }
+
+  const operatorLogoPath = getOperatorLogoUrl(receipt.billerId, receipt.billerName);
+  const operatorLogoDataUrl = operatorLogoPath ? await fetchAsDataUrl(operatorLogoPath) : null;
 
   const billAmountPaise = Number(receipt.respAmount || 0);
   const ccfTotalPaise = Number(
@@ -74,7 +94,8 @@ export async function downloadBAssuredReceipt(receipt) {
   .sheet { max-width: 210mm; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 16px; padding: 28px; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0; }
   .biller { display: flex; align-items: center; gap: 12px; }
-  .badge { width: 44px; height: 44px; border-radius: 50%; background: #e40000; color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .badge { width: 46px; height: 46px; border-radius: 10px; background: #ffffff; border: 1px solid #e2e8f0; color: #0f172a; font-weight: 800; font-size: 13px; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+  .badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .biller-cat { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; font-weight: 700; margin: 0; }
   .biller-name { font-size: 17px; font-weight: 800; margin: 2px 0 0; }
   .assured svg { height: 56px; width: auto; display: block; }
@@ -99,7 +120,7 @@ export async function downloadBAssuredReceipt(receipt) {
   <div class="sheet">
     <div class="top">
       <div class="biller">
-        <div class="badge">${escapeHtml(billerInitials)}</div>
+        <div class="badge">${operatorLogoDataUrl ? `<img src="${operatorLogoDataUrl}" alt="${escapeHtml(receipt.billerName)}" />` : escapeHtml(billerInitials)}</div>
         <div>
           <p class="biller-cat">${escapeHtml(receipt.billerCategory)}</p>
           <p class="biller-name">${escapeHtml(receipt.billerName)}</p>

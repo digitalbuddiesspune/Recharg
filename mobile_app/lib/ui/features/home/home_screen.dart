@@ -4,9 +4,12 @@ import '../../../data/models/bbps_models.dart';
 import '../../../data/repositories/bbps_repository.dart';
 import '../../core/formatters.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/bharat_connect_marks.dart';
 import '../../core/widgets/hero_card.dart';
+import '../../core/widgets/ink_tile_icon.dart';
 import '../../core/widgets/operator_badge.dart';
 import '../../core/widgets/service_section_card.dart';
+import '../history/search_transaction_screen.dart';
 import '../recharge/recharge_bills_hub_screen.dart';
 import '../recharge/recharge_flow_screen.dart';
 import '../support/support_screen.dart';
@@ -244,232 +247,155 @@ class HomeScreen extends StatelessWidget {
                         onTapCard: () => onSwitchTab(2),
                       ),
 
-                      // 2. Dark Crimson Feature Banner (mirrors DadapayApp rdBanner)
-                      GestureDetector(
-                        onTap: () => _openRecharge(
-                          context,
-                          category: 'Mobile Prepaid',
+                      // 2. Multi-Card Feature Carousel (Instant Mobile & DTH Packs + Utility/Card/OTT cards)
+                      const SizedBox(height: 14),
+                      _FeatureBannerCarousel(
+                        onOpenCategory: (cat) =>
+                            _openRecharge(context, category: cat),
+                      ),
+
+                      // 3. Bill Payments Card with B-Mnemonic & All Categories (same parent card style as Quick access)
+                      Container(
+                        margin: const EdgeInsets.only(top: 14),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: RechargColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: RechargColors.line),
+                          boxShadow: [
+                            BoxShadow(
+                              color: RechargColors.ink.withValues(alpha: 0.04),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                        child: Container(
-                          margin: const EdgeInsets.only(top: 14),
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            gradient: RechargGradients.crimsonHero,
-                            borderRadius: BorderRadius.circular(18),
-                            boxShadow: [
-                              BoxShadow(
-                                color: RechargColors.ink.withValues(alpha: 0.16),
-                                blurRadius: 16,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'LIVE · AUTO OPERATOR DETECT',
-                                      style: TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 1.3,
-                                        color:
-                                            Colors.white.withValues(alpha: 0.7),
-                                      ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const BMnemonicMark(height: 24),
+                                const SizedBox(width: 6),
+                                const Expanded(
+                                  child: Text(
+                                    'Bill Payments',
+                                    style: TextStyle(
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: RechargColors.text,
+                                      letterSpacing: 0.1,
                                     ),
-                                    const SizedBox(height: 4),
-                                    const Text(
-                                      'Instant Mobile & DTH Packs',
-                                      style: TextStyle(
-                                        fontSize: 17.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
-                                      ),
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: () => _openHub(context),
+                                  child: const Text(
+                                    'View All',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: RechargColors.crimson,
                                     ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      'Enter 10 digits · Operator & circle auto-fetch · Instant receipt',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color:
-                                            Colors.white.withValues(alpha: 0.78),
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 11),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(999),
-                                      ),
-                                      child: const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            'Recharge now',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w800,
-                                              color: RechargColors.text,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                const spacing = 8.0;
+                                final tileWidth =
+                                    (constraints.maxWidth - (spacing * 3)) / 4;
+                                return Wrap(
+                                  spacing: spacing,
+                                  runSpacing: 14,
+                                  children: kServiceCategories.take(4).map((cat) {
+                                    final isCrimson =
+                                        cat.key == 'Mobile Prepaid' ||
+                                        cat.key == 'Credit Card';
+                                    return SizedBox(
+                                      width: tileWidth,
+                                      child: GestureDetector(
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => _openRecharge(
+                                          context,
+                                          category: cat.key,
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            InkTileIcon(
+                                              icon: cat.icon,
+                                              size: 52,
+                                              iconSize: 22,
+                                              accentCrimson: isCrimson,
                                             ),
-                                          ),
-                                          SizedBox(width: 3),
-                                          Icon(
-                                            Icons.chevron_right_rounded,
-                                            size: 15,
-                                            color: RechargColors.crimson,
-                                          ),
-                                        ],
+                                            const SizedBox(height: 8),
+                                            Text(
+                                              cat.shortLabel,
+                                              textAlign: TextAlign.center,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: RechargColors.text,
+                                                height: 1.25,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                width: 60,
-                                height: 60,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.14),
-                                ),
-                                child: const Icon(
-                                  Icons.bolt_rounded,
-                                  size: 32,
-                                  color: RechargColors.gold,
-                                ),
-                              ),
-                            ],
-                          ),
+                                    );
+                                  }).toList(),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                       ),
 
-                      // 3. Service Section 1: Stage 1 "B" Mnemonic at Bill Payments entry
+                      // 4. Quick access card in original glossy 3D circle ServiceSectionCard style
                       ServiceSectionCard(
-                        title: 'Bill Payments',
-                        promoIcon: Icons.bolt_rounded,
-                        promoText: 'Auto-detect Jio, Airtel, Vi & BSNL plans',
+                        title: 'Quick access',
+                        promoIcon: Icons.verified_user_rounded,
+                        promoText: '100% B-Assured · All BBPS bill categories',
                         onMore: () => _openHub(context),
                         items: [
                           ServiceTileData(
-                            icon: Icons.smartphone_rounded,
-                            label: 'Mobile\nPrepaid',
+                            icon: Icons.receipt_long_rounded,
+                            label: 'My bills',
+                            onTap: () => onSwitchTab(1),
+                          ),
+                          ServiceTileData(
+                            icon: Icons.front_hand_outlined,
+                            label: 'Complaints',
                             accentCrimson: true,
+                            onTap: () => _openSupport(context),
+                          ),
+                          ServiceTileData(
+                            icon: Icons.manage_search_rounded,
+                            label: 'Track payment',
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    SearchTransactionScreen(store: store),
+                              ),
+                            ),
+                          ),
+                          ServiceTileData(
+                            icon: Icons.swap_horiz_rounded,
+                            label: 'Transact',
                             onTap: () => _openRecharge(
                               context,
                               category: 'Mobile Prepaid',
                             ),
                           ),
-                          ServiceTileData(
-                            icon: Icons.live_tv_rounded,
-                            label: 'DTH\nRecharge',
-                            onTap: () =>
-                                _openRecharge(context, category: 'DTH'),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.bolt_rounded,
-                            label: 'Electricity\nBill',
-                            onTap: () => _openRecharge(
-                              context,
-                              category: 'Electricity',
-                            ),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.local_fire_department_rounded,
-                            label: 'LPG\nGas',
-                            onTap: () =>
-                                _openRecharge(context, category: 'LPG Gas'),
-                          ),
                         ],
                       ),
 
-                      // 4. Service Section 2: Transit, Cards & OTT
-                      ServiceSectionCard(
-                        title: 'Transit, Cards & OTT',
-                        promoIcon: Icons.credit_card_rounded,
-                        promoText: 'Pay HDFC cards, FASTag & ZEE5 in 1 click',
-                        onMore: () => _openHub(context),
-                        items: [
-                          ServiceTileData(
-                            icon: Icons.directions_car_rounded,
-                            label: 'FASTag\nRecharge',
-                            onTap: () =>
-                                _openRecharge(context, category: 'Fastag'),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.credit_card_rounded,
-                            label: 'Credit\nCard',
-                            accentCrimson: true,
-                            onTap: () => _openRecharge(
-                              context,
-                              category: 'Credit Card',
-                            ),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.directions_subway_rounded,
-                            label: 'Metro\nNCMC',
-                            onTap: () => _openRecharge(
-                              context,
-                              category: 'NCMC Recharge',
-                            ),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.play_circle_fill_rounded,
-                            label: 'OTT &\nSubs',
-                            onTap: () => _openRecharge(
-                              context,
-                              category: 'Subscription',
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // 5. Service Section 3: Smart Utilities & Care
-                      ServiceSectionCard(
-                        title: 'Utilities & Support',
-                        promoIcon: Icons.verified_user_rounded,
-                        promoText: '100% B-Assured · Track & raise NPCI tickets',
-                        onMore: () => _openSupport(context),
-                        items: [
-                          ServiceTileData(
-                            icon: Icons.speed_rounded,
-                            label: 'Prepaid\nMeter',
-                            onTap: () => _openRecharge(
-                              context,
-                              category: 'Prepaid Meter',
-                            ),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.account_balance_rounded,
-                            label: 'NPS\nPension',
-                            onTap: () => _openRecharge(
-                              context,
-                              category: 'National Pension System',
-                            ),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.track_changes_rounded,
-                            label: 'Track\nPayment',
-                            onTap: () => onSwitchTab(1),
-                          ),
-                          ServiceTileData(
-                            icon: Icons.support_agent_rounded,
-                            label: 'Help &\nTickets',
-                            accentCrimson: true,
-                            onTap: () => _openSupport(context),
-                          ),
-                        ],
-                      ),
-
-                      // 6. Offers for You Carousel (mirrors DadapayApp Home offers)
+                      // 5. Offers for You Carousel (mirrors DadapayApp Home offers)
                       const SizedBox(height: 18),
                       _SectionHeaderRow(
                         title: 'Highlights for You',
@@ -1084,6 +1010,213 @@ class _RecentTxnTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _FeatureBannerCarousel extends StatefulWidget {
+  const _FeatureBannerCarousel({required this.onOpenCategory});
+
+  final ValueChanged<String> onOpenCategory;
+
+  @override
+  State<_FeatureBannerCarousel> createState() => _FeatureBannerCarouselState();
+}
+
+class _FeatureBannerCarouselState extends State<_FeatureBannerCarousel> {
+  late final PageController _pageCtrl;
+  int _activeIdx = 0;
+
+  static const _slides = <({
+    String tag,
+    String title,
+    String subtitle,
+    String category,
+    IconData icon,
+    List<Color> colors,
+  })>[
+    (
+      tag: 'LIVE · AUTO OPERATOR DETECT',
+      title: 'Instant Mobile & DTH Packs',
+      subtitle:
+          'Enter 10 digits · Operator & circle auto-fetch · Instant receipt',
+      category: 'Mobile Prepaid',
+      icon: Icons.bolt_rounded,
+      colors: [Color(0xFFB30000), Color(0xFF141821)],
+    ),
+    (
+      tag: 'LIVE BILL FETCH · BBPS',
+      title: 'Electricity, Gas & Smart Meters',
+      subtitle:
+          'Fetch MSEDCL Electricity, HP Gas & Prepaid Meter dues in 1 tap',
+      category: 'Electricity',
+      icon: Icons.electric_bolt_rounded,
+      colors: [Color(0xFF7F1D1D), Color(0xFF111318)],
+    ),
+    (
+      tag: 'FASTAG · TRANSIT · CARDS',
+      title: 'Credit Card, FASTag & NCMC',
+      subtitle:
+          'Instant HDFC Credit Card, ICICI FASTag & Delhi Metro NCMC top-up',
+      category: 'Credit Card',
+      icon: Icons.credit_card_rounded,
+      colors: [Color(0xFF111318), Color(0xFF1E3A8A)],
+    ),
+    (
+      tag: 'HD PACKS · OTT PLANS',
+      title: 'DTH & ZEE5 Subscriptions',
+      subtitle:
+          'Tata Play, Dish TV & ZEE5 annual plans with instant confirmation',
+      category: 'DTH',
+      icon: Icons.live_tv_rounded,
+      colors: [Color(0xFF4C1D95), Color(0xFF991B1B)],
+    ),
+    (
+      tag: 'PFRDA · B-ASSURED',
+      title: 'NPS Pension Contributions',
+      subtitle:
+          'Quick Tier I & Tier II NPS contributions with B-Assured receipt',
+      category: 'National Pension System',
+      icon: Icons.account_balance_rounded,
+      colors: [Color(0xFF0F172A), Color(0xFF065F46)],
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _pageCtrl = PageController(viewportFraction: 0.92);
+  }
+
+  @override
+  void dispose() {
+    _pageCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          height: 116,
+          child: PageView.builder(
+            controller: _pageCtrl,
+            padEnds: false,
+            clipBehavior: Clip.none,
+            itemCount: _slides.length,
+            onPageChanged: (idx) => setState(() => _activeIdx = idx),
+            itemBuilder: (context, idx) {
+              final s = _slides[idx];
+              return Padding(
+                padding: EdgeInsets.only(
+                  right: idx == _slides.length - 1 ? 0 : 10,
+                ),
+                child: GestureDetector(
+                  onTap: () => widget.onOpenCategory(s.category),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: s.colors,
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      boxShadow: [
+                        BoxShadow(
+                          color: RechargColors.ink.withValues(alpha: 0.14),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                s.tag,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.2,
+                                  color: Colors.white.withValues(alpha: 0.72),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                s.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                s.subtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.2,
+                                  color: Colors.white.withValues(alpha: 0.8),
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          width: 56,
+                          height: 56,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.14),
+                          ),
+                          child: Icon(
+                            s.icon,
+                            size: 28,
+                            color: RechargColors.gold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < _slides.length; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                height: 6,
+                width: _activeIdx == i ? 18 : 6,
+                decoration: BoxDecoration(
+                  color: _activeIdx == i
+                      ? RechargColors.crimson
+                      : RechargColors.line,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

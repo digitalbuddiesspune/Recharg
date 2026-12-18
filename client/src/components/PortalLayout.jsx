@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ChevronDown,
@@ -19,57 +19,9 @@ import {
   PlayCircle,
   Building2,
 } from "lucide-react";
-import { formatINR } from "../lib/api";
+import { formatINR, SERVICE_CATEGORIES } from "../lib/api";
 import PortalFooter from "./PortalFooter";
 import { BMnemonic } from "./BharatConnectMarks";
-
-const NAV_DROPDOWNS = [
-  {
-    label: "Prepaid",
-    items: [
-      { label: "Airtel Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=BILAVAIRTEL001" },
-      { label: "Jio Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=JIO000000NAT01" },
-      { label: "Vi Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=VI0000000NAT01" },
-      { label: "BSNL Prepaid", to: "/recharge?category=Mobile%20Prepaid&billerId=BSNL00000NAT01" },
-    ],
-  },
-  {
-    label: "DTH",
-    items: [
-      { label: "Dish TV Recharge", to: "/recharge?category=DTH&billerId=DISH00000NAT01" },
-      { label: "Tata Play Recharge", to: "/recharge?category=DTH&billerId=TATAPLAY0NAT01" },
-    ],
-  },
-  {
-    label: "Electricity",
-    items: [
-      { label: "Electricity Bill Pay", to: "/recharge?category=Electricity" },
-      { label: "Smart Prepaid Meter", to: "/recharge?category=Prepaid%20Meter" },
-    ],
-  },
-  {
-    label: "Bill Payments",
-    items: [
-      { label: "All Categories", to: "/categories" },
-      { label: "Credit Card Bill", to: "/recharge?category=Credit%20Card" },
-      { label: "LPG Gas Cylinder", to: "/recharge?category=LPG%20Gas" },
-      { label: "NPS Pension", to: "/recharge?category=National%20Pension%20System" },
-    ],
-  },
-  {
-    label: "FASTag & Metro",
-    items: [
-      { label: "FASTag Recharge", to: "/recharge?category=Fastag" },
-      { label: "Delhi Metro NCMC", to: "/recharge?category=NCMC%20Recharge" },
-    ],
-  },
-  {
-    label: "OTT",
-    items: [
-      { label: "ZEE5 Subscriptions", to: "/recharge?category=Subscription" },
-    ],
-  },
-];
 
 const SIDEBAR_GROUPS = [
   {
@@ -81,7 +33,7 @@ const SIDEBAR_GROUPS = [
         icon: ReceiptText,
         items: [
           { label: "Payment History", to: "/payments" },
-          { label: "Track Payment Status", to: "/payments" },
+          { label: "Search Transaction", to: "/search-transaction" },
         ],
       },
       {
@@ -182,12 +134,12 @@ const SIDEBAR_GROUPS = [
 
 export default function PortalLayout({ meta }) {
   const { pathname, search } = useLocation();
-  const [openDropdown, setOpenDropdown] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [payBillsMenuOpen, setPayBillsMenuOpen] = useState(false);
   const [openSidebarGroups, setOpenSidebarGroups] = useState({});
-  const headerRef = useRef(null);
 
   useEffect(() => {
+    setPayBillsMenuOpen(false);
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   }, [pathname, search]);
 
@@ -195,20 +147,10 @@ export default function PortalLayout({ meta }) {
     setOpenSidebarGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
-  useEffect(() => {
-    function handleOutside(e) {
-      if (headerRef.current && !headerRef.current.contains(e.target)) {
-        setOpenDropdown(null);
-      }
-    }
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, []);
-
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F6FB] text-slate-900">
       {/* MAIN NAVIGATION HEADER */}
-      <header ref={headerRef} className="no-print sticky top-0 z-30 bg-white border-b border-slate-200/80">
+      <header className="no-print sticky top-0 z-30 bg-white border-b border-slate-200/80">
         <div className="relative w-full px-4 sm:px-6 lg:px-24 h-14 sm:h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             {/* Sidebar Trigger Button (shows "Menu" label on mobile like Airtel) */}
@@ -237,55 +179,112 @@ export default function PortalLayout({ meta }) {
             </Link>
           </div>
 
-          {/* Center Horizontal Navlinks with Hover & Click Dropdowns */}
-          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-1 h-full">
-            {NAV_DROPDOWNS.map((group) => {
-              const isOpen = openDropdown === group.label;
-              return (
-                <div
-                  key={group.label}
-                  className="relative h-full flex items-center"
-                  onMouseEnter={() => setOpenDropdown(group.label)}
-                  onMouseLeave={() => setOpenDropdown(null)}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenDropdown(isOpen ? null : group.label)}
-                    aria-expanded={isOpen}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-                      isOpen ? "text-[#E40000] bg-[#FEF2F2]" : "text-slate-700 hover:text-[#E40000]"
-                    }`}
-                  >
-                    <span>{group.label}</span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
-                        isOpen ? "rotate-180 text-[#E40000]" : ""
-                      }`}
-                    />
-                  </button>
+          {/* Center Header Navigation: Home, [B] Pay Bills, Services, Bill History, Profile */}
+          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-6 h-full">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `text-sm font-semibold transition-colors ${
+                  isActive ? "text-[#E40000]" : "text-slate-700 hover:text-[#E40000]"
+                }`
+              }
+            >
+              Home
+            </NavLink>
 
-                  {isOpen && (
-                    <div className="absolute left-0 top-full pt-1 w-56 z-50">
-                      <div className="rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
-                        {group.items.map((item) => (
-                          <Link
-                            key={item.label}
-                            to={item.to}
-                            onClick={() => setOpenDropdown(null)}
-                            className="block px-4 py-2 text-sm font-medium text-slate-700 hover:bg-[#FEF2F2] hover:text-[#E40000] transition-colors"
-                          >
-                            {item.label}
-                          </Link>
-                        ))}
+            <div
+              className="relative h-full flex items-center"
+              onMouseEnter={() => setPayBillsMenuOpen(true)}
+              onMouseLeave={() => setPayBillsMenuOpen(false)}
+            >
+              <NavLink
+                to="/categories"
+                onClick={() => setPayBillsMenuOpen(false)}
+                aria-expanded={payBillsMenuOpen}
+                className="inline-flex items-center gap-0.5 rounded-lg px-2 py-1 hover:bg-slate-100 transition-colors"
+              >
+                <BMnemonic className="h-8 w-auto -mx-1" />
+                <span className="text-sm font-semibold text-[#3C67B1]">
+                  Pay Bills
+                </span>
+              </NavLink>
+
+              {payBillsMenuOpen && (
+                <div className="absolute left-1/2 -translate-x-1/2 top-full pt-1 w-[460px] z-50">
+                  <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+                    <div className="flex items-center justify-between px-2 pb-2.5 mb-2 border-b border-slate-100">
+                      <div className="flex items-center gap-1.5">
+                        <BMnemonic className="h-6 w-auto -mx-0.5" />
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                          All Bill Payment Categories
+                        </span>
                       </div>
+                      <Link
+                        to="/categories"
+                        onClick={() => setPayBillsMenuOpen(false)}
+                        className="text-xs font-bold text-[#E40000] hover:underline"
+                      >
+                        View All
+                      </Link>
                     </div>
-                  )}
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {SERVICE_CATEGORIES.map((cat) => (
+                        <Link
+                          key={cat.key}
+                          to={`/recharge?category=${encodeURIComponent(cat.key)}`}
+                          onClick={() => setPayBillsMenuOpen(false)}
+                          className="group rounded-xl px-3 py-2 hover:bg-[#FEF2F2] transition-colors flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-800 group-hover:text-[#E40000] truncate">
+                              {cat.label}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              {cat.shortDesc}
+                            </p>
+                          </div>
+                          <ChevronRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-[#E40000] shrink-0" />
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              );
-            })}
+              )}
+            </div>
+
+            <NavLink
+              to="/recharge"
+              className={({ isActive }) =>
+                `text-sm font-semibold transition-colors ${
+                  isActive ? "text-[#E40000]" : "text-slate-700 hover:text-[#E40000]"
+                }`
+              }
+            >
+              Services
+            </NavLink>
+
+            <NavLink
+              to="/payments"
+              className={({ isActive }) =>
+                `text-sm font-semibold transition-colors ${
+                  isActive ? "text-[#E40000]" : "text-slate-700 hover:text-[#E40000]"
+                }`
+              }
+            >
+              Bill History
+            </NavLink>
+
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="text-sm font-semibold text-slate-700 hover:text-[#E40000] transition-colors cursor-pointer"
+            >
+              Profile
+            </button>
           </nav>
 
-          {/* Right Account Button (opens Sidebar) + Wallet Balance */}
+          {/* Right Wallet Balance + Mobile Profile Icon */}
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/wallet"
@@ -298,10 +297,10 @@ export default function PortalLayout({ meta }) {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-800 hover:text-[#E40000] transition-colors"
+              aria-label="Open profile menu"
+              className="xl:hidden inline-flex items-center justify-center rounded-full p-1 text-[#E40000] hover:bg-slate-100 transition-colors cursor-pointer"
             >
-              <span>Account</span>
-              <UserCircle2 className="h-6 w-6 text-[#E40000]" aria-hidden="true" />
+              <UserCircle2 className="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -512,9 +511,11 @@ export default function PortalLayout({ meta }) {
               )}
             </NavLink>
 
-            {/* Center slot spacer for socketed crimson Pay FAB */}
+            {/* Center slot spacer for socketed Pay Bills FAB */}
             <div className="flex flex-col items-center justify-end h-full pt-5">
-              <span className="text-[11px] font-extrabold text-[#111318] leading-none">Pay</span>
+              <span className="text-[11px] font-extrabold text-[#111318] leading-none whitespace-nowrap">
+                Pay Bills
+              </span>
             </div>
 
             <NavLink
@@ -551,15 +552,13 @@ export default function PortalLayout({ meta }) {
             </button>
           </div>
 
-          {/* Socketed Center Pay FAB with original Bharat Connect B Mnemonic on crisp white */}
+          {/* Socketed Center Pay Bills FAB with original Bharat Connect B Mnemonic */}
           <Link
             to="/categories"
             aria-label="Pay Bills & Categories"
-            className="absolute -top-6 left-1/2 -translate-x-1/2 h-14 w-14 rounded-full bg-white p-1 shadow-[0_10px_22px_rgba(228,0,0,0.30)] flex items-center justify-center"
+            className="absolute -top-6 left-1/2 -translate-x-1/2 h-14 w-14 rounded-full bg-white border border-slate-200 p-1 shadow-[0_8px_20px_rgba(17,19,24,0.14)] flex items-center justify-center"
           >
-            <span className="h-full w-full rounded-full bg-white border-2 border-[#E40000] flex items-center justify-center">
-              <BMnemonic variant="primary" className="h-8 w-auto" />
-            </span>
+            <BMnemonic variant="primary" className="h-8 w-auto" />
           </Link>
         </div>
       </nav>

@@ -25,6 +25,7 @@ class RechargeBillsHubScreen extends StatefulWidget {
 class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  bool _searchOpen = false;
 
   @override
   void dispose() {
@@ -64,13 +65,13 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
           // Clean white header so original full-color Bharat Connect logo has maximum visibility
           Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 40),
+            padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 18),
             decoration: const BoxDecoration(
               color: Colors.white,
               border: Border(
                 bottom: BorderSide(color: RechargColors.line, width: 1),
               ),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,14 +97,38 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Bill Payments & Recharges',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    color: RechargColors.text,
-                    letterSpacing: -0.2,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Bill Payments & Recharges',
+                        style: TextStyle(
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
+                          color: RechargColors.text,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _HeroCircleButton(
+                      icon: _searchOpen
+                          ? Icons.close_rounded
+                          : Icons.search_rounded,
+                      onTap: () {
+                        setState(() {
+                          if (_searchOpen) {
+                            _searchOpen = false;
+                            _searchController.clear();
+                            _query = '';
+                          } else {
+                            _searchOpen = true;
+                          }
+                        });
+                      },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 5),
                 const Row(
@@ -124,61 +149,51 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-
-          // Floating search bar pulled up over the rounded hero bottom
-          Transform.translate(
-            offset: const Offset(0, -24),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: RechargColors.surface,
-                  borderRadius: BorderRadius.circular(15),
-                  boxShadow: [
-                    BoxShadow(
-                      color: RechargColors.ink.withValues(alpha: 0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
+                if (_searchOpen) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: RechargColors.bg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: RechargColors.line),
                     ),
-                  ],
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (v) => setState(() => _query = v),
-                  decoration: InputDecoration(
-                    hintText: 'Search for a biller or service (e.g. Jio, MSEDCL)',
-                    prefixIcon: const Icon(
-                      Icons.search_rounded,
-                      color: RechargColors.textMute,
-                    ),
-                    suffixIcon: _query.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
-                            icon: const Icon(Icons.close_rounded, size: 18),
-                          )
-                        : null,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
+                    child: TextField(
+                      controller: _searchController,
+                      autofocus: true,
+                      onChanged: (v) => setState(() => _query = v),
+                      decoration: InputDecoration(
+                        hintText: 'Search for a biller or service (e.g. Jio, MSEDCL)',
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: RechargColors.textMute,
+                        ),
+                        suffixIcon: _query.isNotEmpty
+                            ? IconButton(
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                              )
+                            : null,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                ],
+              ],
             ),
           ),
 
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
               children: [
                 if (q.isNotEmpty) ...[
                   Material(
@@ -297,7 +312,7 @@ class _RechargeBillsHubScreenState extends State<RechargeBillsHubScreen> {
                 const SizedBox(height: 18),
                 const Center(
                   child: Text(
-                    'Powered by Recharg · Dramivo Private Limited',
+                    'Powered by Recharg · Bharat Connect',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
